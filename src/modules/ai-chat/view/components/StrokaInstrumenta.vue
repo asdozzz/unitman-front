@@ -63,11 +63,30 @@ const argumenty = computed<string>(() => {
   }
 });
 
+/**
+ * Понятный пользователю текст ошибки.
+ *
+ * Для 401/403 показываем локализованное «Недостаточно прав» вместо
+ * англоязычной инструкции для модели: модель получает технический текст в
+ * tool-сообщении, а человек — короткое объяснение.
+ */
+const soobshenieOshibki = computed<string | null>(() => {
+  if (props.entry.resultError === null) {
+    return null;
+  }
+
+  if (props.entry.resultStatus === 401 || props.entry.resultStatus === 403) {
+    return t("aiChat.tools.forbidden");
+  }
+
+  return props.entry.resultError;
+});
+
 const estDetali = computed<boolean>(
   () =>
     argumenty.value !== "" ||
     props.entry.resultSummary !== null ||
-    props.entry.resultError !== null,
+    soobshenieOshibki.value !== null,
 );
 
 const podpisRaskritiya = computed<string>(() =>
@@ -106,11 +125,11 @@ function pereklyuchitDetali(): void {
     </p>
 
     <GhBanner
-      v-if="entry.status === 'error' && entry.resultError"
+      v-if="entry.status === 'error' && soobshenieOshibki"
       variant="danger"
       :title="t('aiChat.tools.error')"
     >
-      {{ entry.resultError }}
+      {{ soobshenieOshibki }}
     </GhBanner>
 
     <div v-if="raskryto" class="instrument__details">
@@ -124,9 +143,9 @@ function pereklyuchitDetali(): void {
         <pre class="instrument__code">{{ entry.resultSummary }}</pre>
       </template>
 
-      <template v-if="entry.resultError !== null">
+      <template v-if="soobshenieOshibki !== null">
         <p class="instrument__label">{{ t("aiChat.tools.error") }}</p>
-        <pre class="instrument__code">{{ entry.resultError }}</pre>
+        <pre class="instrument__code">{{ soobshenieOshibki }}</pre>
       </template>
     </div>
   </div>

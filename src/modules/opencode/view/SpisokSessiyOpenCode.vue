@@ -240,7 +240,10 @@ onUnmounted(() => {
       <GhBanner v-if="netRekvizitov" variant="attention" class="opencode-list__banner">
         <i18n-t keypath="opencode.sessions.no_credentials_hint" tag="span">
           <template #link>
-            <router-link :to="{name: 'account_settings'}" class="opencode-list__link">
+            <router-link
+              :to="{ name: 'account_settings', query: { tab: 'opencode' } }"
+              class="opencode-list__link"
+            >
               {{ $t('opencode.sessions.no_credentials_link') }}
             </router-link>
           </template>

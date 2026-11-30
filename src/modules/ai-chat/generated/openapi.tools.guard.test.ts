@@ -84,4 +84,14 @@ describe('openapi.tools.json manifest guard', () => {
 
         expect(operations.length).toBeGreaterThan(0);
     });
+
+    it('содержит админскую регистрацию с обязательным подтверждением', () => {
+        const operation = manifest.paths?.['/api/account/register']?.post as
+            Record<string, unknown> | undefined;
+
+        expect(operation).toBeDefined();
+        expect(operation?.['x-ai-enabled']).toBe(true);
+        expect(operation?.['x-ai-roles']).toEqual(['ROLE_ADMIN']);
+        expect(operation?.['x-ai-confirm']).toBe(true);
+    });
 });

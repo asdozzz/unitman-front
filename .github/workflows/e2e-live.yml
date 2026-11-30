@@ -1,0 +1,112 @@
+name: E2E live
+
+# Живой контур: реальный браузер, CORS, cookie, БД, Mailpit и fake runner.
+# Запускается по расписанию и вручную: полный стек тяжелее обычного PR-прогона.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 2 * * *"
+
+concurrency:
+  group: e2e-live-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    env:
+      # Репозиторий бэкенда задаётся переменной репозитория.
+      UNITMAN_BACKEND_REPOSITORY: ${{ vars.UNITMAN_BACKEND_REPOSITORY }}
+
+    steps:
+      - name: Check backend repository variable
+        run: |
+          if [ -z "${UNITMAN_BACKEND_REPOSITORY}" ]; then
+            echo "Задайте переменную репозитория UNITMAN_BACKEND_REPOSITORY" >&2
+            exit 1
+          fi
+
+      - name: Checkout frontend
+        uses: actions/checkout@v4
+        with:
+          path: unitman-front
+
+      - name: Checkout backend
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UNITMAN_BACKEND_REPOSITORY }}
+          path: unitman
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: yarn
+          cache-dependency-path: unitman-front/yarn.lock
+
+      - name: Install frontend dependencies
+        working-directory: unitman-front
+        run: yarn install --immutable
+
+      - name: Prepare backend env
+        working-directory: unitman
+        run: |
+          cp .env.dist .env
+          cat >> .env <<'EOF'
+          APP_SECRET=ci-e2e-app-secret-not-for-production
+          DB_PASS=ci-e2e-db-password
+          JWT_PASSPHRASE=ci-e2e-jwt-passphrase
+          OPENCODE_CREDENTIALS_KEY=dGVzdC1vbmx5LW9wZW5jb2RlLWtleS0zMmJ5dGVzISE=
+          LICHNIY_TOKEN_CREDENTIALS_KEY=dGVzdC1vbmx5LXBlcnNvbmFsLXRva2VuLWtleS0zMmI=
+          MEDIATEKA_UPLOAD_TOKEN_SECRET=ci-e2e-mediateka-upload-secret
+          RUNNER_SECRET_MASTER_KEY=ci-e2e-runner-master-key
+          MINIO_ROOT_PASSWORD=ci-e2e-minio-password
+          REDIS_USER=unitman
+          REDIS_PASSWORD=unitman
+          REDIS_USER_PASSWORD=ci-e2e-redis-password
+          CENTRIFUGO_API_KEY=ci-e2e-centrifugo-api-key
+          CENTRIFUGO_SECRET=ci-e2e-centrifugo-secret
+          MAILER_FROM_ADDRESS=noreply@unitman.local
+          MAILER_FROM_NAME=Unitman
+          EOF
+
+      - name: Start e2e stack
+        working-directory: unitman
+        env:
+          E2E_GENERATE_KEYS: "1"
+        run: |
+          chmod +x scripts/e2e/*.sh
+          ./scripts/e2e/up.sh
+
+      - name: Run live Playwright project
+        working-directory: unitman-front
+        run: |
+          docker run --rm --network host --ipc=host \
+            -v "$PWD":/work \
+            -w /work \
+            -e E2E_LIVE_STACK=1 \
+            -e E2E_BASE_URL=http://127.0.0.1:18033 \
+            -e E2E_API_URL=http://127.0.0.1:18082/api \
+            -e E2E_MAILPIT_URL=http://127.0.0.1:18025 \
+            -e E2E_ARTIFACTS_DIR=/work/e2e-artifacts \
+            -e E2E_REPORT_DIR=/work/e2e-report \
+            mcr.microsoft.com/playwright:v1.48.2-jammy \
+            ./node_modules/.bin/playwright test \
+              --config=playwright.config.cjs --project=live --reporter=list
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-live-report
+          path: |
+            unitman-front/e2e-report
+            unitman-front/e2e-artifacts
+          if-no-files-found: ignore
+
+      - name: Stop e2e stack
+        if: always()
+        working-directory: unitman
+        run: ./scripts/e2e/down.sh || true

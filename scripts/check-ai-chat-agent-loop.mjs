@@ -78,11 +78,17 @@ export const openApiToolRegistry = {
 const TOOL_EXECUTOR_STUB = `
 export const SEARCH_TOOL_NAME = 'search_api_endpoints';
 
+export const toolExecutorState = {
+    executed: [],
+};
+
 export const toolExecutor = {
     requiresConfirmation() {
         return false;
     },
-    async execute(name) {
+    async execute(name, args) {
+        toolExecutorState.executed.push({name, args});
+
         return {
             ok: true,
             status: 200,
@@ -243,11 +249,15 @@ async function loadComposable() {
         const storeModule = await import(
             pathToFileURL(path.join(tempDir, 'store.mjs')).href
         );
+        const toolExecutorModule = await import(
+            pathToFileURL(path.join(tempDir, 'tool-executor.mjs')).href
+        );
 
         return {
             useAiAgentChat: composableModule.useAiAgentChat,
             serviceState: serviceModule.serviceState,
             storeState: storeModule.storeState,
+            toolExecutorState: toolExecutorModule.toolExecutorState,
         };
     } finally {
         await rm(tempDir, {recursive: true, force: true});
@@ -294,11 +304,17 @@ function turnResult({content = null, toolCalls = [], archived = false} = {}) {
     };
 }
 
-const {useAiAgentChat, serviceState, storeState} = await loadComposable();
+const {
+    useAiAgentChat,
+    serviceState,
+    storeState,
+    toolExecutorState,
+} = await loadComposable();
 
 function resetState() {
     serviceState.calls.length = 0;
     serviceState.queue.length = 0;
+    toolExecutorState.executed.length = 0;
     storeState.session = null;
     storeState.messages = [];
     storeState.createResponse = session();
@@ -351,7 +367,9 @@ test('после инструментов отправляется turn с toolR
     assert.equal(serviceState.calls[1].payload.toolResults[0].toolCallId, 'call_1');
     assert.equal(storeState.applyCalls.length, 2);
     assert.equal(storeState.applyCalls[1].dopolnenie.toolResults[0].toolCallId, 'call_1');
-    assert.equal(chat.messages.value.find((entry) => entry.kind === 'tool').status, 'success');
+    // Служебный поиск не попадает в видимую ленту, но остаётся в LLM-истории.
+    assert.equal(chat.messages.value.some((entry) => entry.kind === 'tool'), false);
+    assert.equal(chat.llmMessages.value.some((message) => message.role === 'tool'), true);
     assert.equal(chat.messages.value.at(-1).kind, 'assistant');
 });
 
@@ -384,14 +402,68 @@ test('loadSession заполняет ленту и LLM-историю', () => {
         {id: 'm4', seq: 3, role: 'assistant', content: 'done', toolCalls: [], toolCallId: null, name: null, createdAt: 4},
     ]);
 
-    assert.deepEqual(chat.messages.value.map((entry) => entry.kind), ['user', 'tool', 'assistant']);
-    assert.equal(chat.messages.value[1].status, 'success');
+    assert.deepEqual(chat.messages.value.map((entry) => entry.kind), ['user', 'assistant']);
     assert.deepEqual(chat.llmMessages.value.map((message) => message.role), [
         'user',
         'assistant',
         'tool',
         'assistant',
     ]);
+});
+
+test('повторный поиск не выполняется и получает подсказку', async () => {
+    resetState();
+    storeState.session = session();
+
+    const search = (id) => turnResult({
+        toolCalls: [{
+            id,
+            name: 'search_api_endpoints',
+            arguments: JSON.stringify({query: 'user'}),
+        }],
+    });
+
+    serviceState.queue.push(search('c1'), search('c2'), search('c3'), search('c4'));
+    serviceState.queue.push(turnResult({content: 'done'}));
+
+    const chat = useAiAgentChat();
+    await chat.send('add users');
+
+    assert.equal(toolExecutorState.executed.length, 1);
+
+    const toolContents = chat.llmMessages.value
+        .filter((message) => message.role === 'tool')
+        .map((message) => JSON.parse(message.content));
+
+    assert.equal(toolContents.filter((content) => content.repeated === true).length, 3);
+});
+
+test('лимит поисковых вызовов на ход не превышается', async () => {
+    resetState();
+    storeState.session = session();
+
+    const search = (id, query) => turnResult({
+        toolCalls: [{
+            id,
+            name: 'search_api_endpoints',
+            arguments: JSON.stringify({query}),
+        }],
+    });
+
+    serviceState.queue.push(search('c1', 'a'), search('c2', 'b'), search('c3', 'c'), search('c4', 'd'));
+    serviceState.queue.push(turnResult({content: 'done'}));
+
+    const chat = useAiAgentChat();
+    await chat.send('go');
+
+    assert.equal(toolExecutorState.executed.length, 3);
+
+    const toolContents = chat.llmMessages.value
+        .filter((message) => message.role === 'tool')
+        .map((message) => JSON.parse(message.content));
+
+    assert.equal(toolContents.at(-1).repeated, false);
+    assert.match(toolContents.at(-1).hint, /Search limit reached/);
 });
 
 test('архивная сессия read-only: send не вызывает сервис', async () => {

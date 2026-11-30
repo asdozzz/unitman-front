@@ -58,6 +58,15 @@ export const MAX_STEPS = 10;
 export const MAX_UI_TOOL_RESULT_CHARS = 600;
 
 /**
+ * Максимум реальных вызовов `search_api_endpoints` за один ход пользователя.
+ *
+ * Модель без ограничения может повторять один и тот же поиск до `MAX_STEPS`
+ * и тратить весь бюджет хода на пустые запросы. После лимита цикл возвращает
+ * модели подсказку использовать уже активированные инструменты.
+ */
+export const MAX_SEARCH_CALLS = 3;
+
+/**
  * Стабильное содержимое tool-сообщения при отказе пользователя.
  *
  * Это короткий английский текст для модели, а не ключ перевода: UI не
@@ -514,6 +523,22 @@ export function useAiAgentChat(options: UseAiAgentChatOptions = {}): UseAiAgentC
     }
 
     /**
+     * Добавляет запись инструмента в ленту, кроме внутреннего мета-поиска.
+     *
+     * `search_api_endpoints` — служебный шаг: без него модель не найдёт
+     * инструменты, но пользователю строка `{"ok":true,"results":[]}` ничего
+     * не даёт и только засоряет диалог. Само tool-сообщение при этом остаётся
+     * в `llmMessages` и серверной истории, поэтому протокол не нарушается.
+     */
+    function pushToolEntry(entry: AiChatToolInvocationEntry): void {
+        if (entry.toolName === SEARCH_TOOL_NAME) {
+            return;
+        }
+
+        messages.value.push(entry);
+    }
+
+    /**
      * Добавляет tool-сообщения для вызовов, которые не будут выполнены.
      *
      * Нужно, чтобы история оставалась валидной для OpenAI-совместимого API:
@@ -527,7 +552,7 @@ export function useAiAgentChat(options: UseAiAgentChatOptions = {}): UseAiAgentC
 
             entry.status = 'cancelled';
             entry.resultError = 'cancelled';
-            messages.value.push(entry);
+            pushToolEntry(entry);
 
             llmMessages.value.push({
                 role: 'tool',
@@ -625,7 +650,7 @@ export function useAiAgentChat(options: UseAiAgentChatOptions = {}): UseAiAgentC
                     );
 
                     entry.createdAt = message.createdAt;
-                    messages.value.push(entry);
+                    pushToolEntry(entry);
                     zapisiInstrumentov.set(call.id, entry);
                 }
 
@@ -658,7 +683,7 @@ export function useAiAgentChat(options: UseAiAgentChatOptions = {}): UseAiAgentC
 
                 entry = createToolEntry(call, null, {}, '');
                 entry.createdAt = message.createdAt;
-                messages.value.push(entry);
+                pushToolEntry(entry);
 
                 if (message.toolCallId !== null) {
                     zapisiInstrumentov.set(message.toolCallId, entry);
@@ -835,6 +860,10 @@ export function useAiAgentChat(options: UseAiAgentChatOptions = {}): UseAiAgentC
             };
             let dopolnenie: DopolnenieHoda = { userMessage: trimmed };
 
+            /** Уже выполненные поисковые запросы текущего хода (для дедупликации). */
+            const searchQueries = new Set<string>();
+            let searchCallCount = 0;
+
             /**
              * Если пользователь остановил цикл во время выполнения
              * инструментов, нужно всё равно отправить tool-результаты, чтобы
@@ -956,7 +985,7 @@ export function useAiAgentChat(options: UseAiAgentChatOptions = {}): UseAiAgentC
                         : openApiToolRegistry.resolveTool(call.function.name);
                     const entry = createToolEntry(call, meta, parsed.args, call.function.arguments);
 
-                    messages.value.push(entry);
+                    pushToolEntry(entry);
 
                     if (parsed.error !== null) {
                         entry.status = 'error';
@@ -972,6 +1001,45 @@ export function useAiAgentChat(options: UseAiAgentChatOptions = {}): UseAiAgentC
                             name: call.function.name,
                         });
                         continue;
+                    }
+
+                    if (call.function.name === SEARCH_TOOL_NAME) {
+                        const zapros = typeof parsed.args.query === 'string'
+                            ? parsed.args.query.trim().toLowerCase()
+                            : '';
+                        const povtorniy = zapros !== '' && searchQueries.has(zapros);
+
+                        searchQueries.add(zapros);
+
+                        if (povtorniy || searchCallCount >= MAX_SEARCH_CALLS) {
+                            const content = JSON.stringify({
+                                ok: true,
+                                results: [],
+                                repeated: povtorniy,
+                                hint: povtorniy
+                                    ? 'This exact query was already executed in this turn. '
+                                        + 'Use the already activated tools; do not repeat the search.'
+                                    : 'Search limit reached for this turn. '
+                                        + 'Use the tools that are already activated or answer the user.',
+                            });
+
+                            entry.status = 'success';
+                            entry.resultSummary = truncateForUi(content);
+
+                            llmMessages.value.push({
+                                role: 'tool',
+                                tool_call_id: call.id,
+                                content,
+                            });
+                            toolResults.push({
+                                toolCallId: call.id,
+                                content,
+                                name: call.function.name,
+                            });
+                            continue;
+                        }
+
+                        searchCallCount += 1;
                     }
 
                     const needsConfirmation = toolExecutor.requiresConfirmation(call.function.name)

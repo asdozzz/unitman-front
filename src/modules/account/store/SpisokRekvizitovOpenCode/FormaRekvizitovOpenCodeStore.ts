@@ -11,7 +11,30 @@ import {
 
 /** Провайдер по умолчанию для новых реквизитов (совпадает с прежним URL). */
 const PROVAYDER_PO_UMOLCHANIYU: KodProvayderaOpenCode = "opencode";
-const BASE_URL_PO_UMOLCHANIYU = "https://api.opencode.ai";
+
+/**
+ * Базовый URL OpenCode Zen по умолчанию.
+ *
+ * Должен совпадать с `ProvayderOpenCode::OPENCODE->baseUrl()` на бэкенде:
+ * именно отсюда берётся путь `/chat/completions`, поэтому `/zen/v1` обязателен.
+ */
+const BASE_URL_PO_UMOLCHANIYU = "https://opencode.ai/zen/v1";
+
+/**
+ * Устаревшие базовые URL OpenCode, которые нужно заменить значением каталога.
+ *
+ * Ранее форма сохраняла `https://api.opencode.ai` (без `/zen/v1`), из-за чего
+ * запросы уходили на несуществующий эндпоинт и отвечали plain-text 404.
+ */
+const USTAREVSHIE_BASE_URLS: ReadonlySet<string> = new Set<string>([
+    "https://api.opencode.ai",
+    "https://api.opencode.ai/v1",
+]);
+
+/** `true`, если URL — устаревший базовый адрес, который нужно переписать. */
+function etoUstarevshiyUrl(url: string): boolean {
+    return USTAREVSHIE_BASE_URLS.has(url.trim());
+}
 
 /** Убирает пустые значения и дубликаты, сохраняя порядок. */
 function unikalnieModeli(models: string[]): string[] {
@@ -189,10 +212,13 @@ export const useFormaRekvizitovOpenCodeStore = defineStore('FormaRekvizitovOpenC
         otkritSozdanie() {
             this.redaktiruemiId = "";
             this.forma = new FormaRekvizitovOpenCode();
-            this.posledniyProvayder = PROVAYDER_PO_UMOLCHANIYU;
+            // `posledniyProvayder` намеренно сбрасывается: каталог мог быть
+            // загружен раньше, и его `baseUrl` должен заменить дефолт.
+            this.posledniyProvayder = null;
             this.maskaTekushegoKlyucha = null;
             this.oshibkaOtBackenda = null;
             this.sbrositSostoyanieModelei();
+            this.sinhronizirovatUrlPosleZagruzki();
         },
 
         /**
@@ -223,6 +249,9 @@ export const useFormaRekvizitovOpenCodeStore = defineStore('FormaRekvizitovOpenC
             this.maskaTekushegoKlyucha = rekvizity.apiKeyHint;
             this.oshibkaOtBackenda = null;
             this.sbrositSostoyanieModelei();
+            // Сохранённый устаревший URL чинится значением каталога, если он уже
+            // загружен; иначе это сделает `sinhronizirovatUrlPosleZagruzki()`.
+            this.sinhronizirovatUrlPosleZagruzki();
             void this.avtozagruzitModeli();
         },
 
@@ -279,26 +308,30 @@ export const useFormaRekvizitovOpenCodeStore = defineStore('FormaRekvizitovOpenC
         },
 
         /**
-         * Если каталог пришёл позже открытия формы, подставляет `baseUrl`
-         * провайдера, когда поле URL пустое или равно дефолтному значению.
+         * Подставляет `baseUrl` провайдера из каталога, когда поле URL пустое
+         * или содержит устаревший/дефолтный адрес.
+         *
+         * Вызывается и после загрузки каталога, и при открытии формы, потому
+         * что каталог может быть загружен заранее. Для `custom` URL вводится
+         * вручную и не трогается.
          */
         sinhronizirovatUrlPosleZagruzki() {
-            if (this.posledniyProvayder !== null) {
+            const provayder = this.tekuschiyProvayder;
+
+            if (provayder === null || provayder.code === "custom" || provayder.baseUrl === "") {
                 return;
             }
 
-            const provayder = this.tekuschiyProvayder;
+            const url = this.forma.url.trim();
 
-            if (provayder !== null && provayder.code !== "custom" && provayder.baseUrl !== "") {
-                if (this.forma.url.trim() === "" || this.forma.url.trim() === BASE_URL_PO_UMOLCHANIYU) {
-                    this.forma.url = provayder.baseUrl;
-                }
+            if (url === "" || url === BASE_URL_PO_UMOLCHANIYU || etoUstarevshiyUrl(url)) {
+                this.forma.url = provayder.baseUrl;
+            }
 
-                // В сгенерированной схеме `code` — просто `string`; форма хранит
-                // известный код, поэтому сужаем тип без изменения поведения.
-                if (etoKodProvayderaOpenCode(provayder.code)) {
-                    this.posledniyProvayder = provayder.code;
-                }
+            // В сгенерированной схеме `code` — просто `string`; форма хранит
+            // известный код, поэтому сужаем тип без изменения поведения.
+            if (etoKodProvayderaOpenCode(provayder.code)) {
+                this.posledniyProvayder = provayder.code;
             }
         },
 
@@ -321,8 +354,11 @@ export const useFormaRekvizitovOpenCodeStore = defineStore('FormaRekvizitovOpenC
             const stariyProvayder = this.tekuschiyProvayder;
             const noviyProvayder = this.provaydery.find((provayder) => provayder.code === kod) ?? null;
             const stariyBaseUrl = stariyProvayder?.baseUrl ?? BASE_URL_PO_UMOLCHANIYU;
+            const tekuschiyUrl = this.forma.url.trim();
             const urlMozhnoZamenit =
-                this.forma.url.trim() === "" || this.forma.url.trim() === stariyBaseUrl;
+                tekuschiyUrl === ""
+                || tekuschiyUrl === stariyBaseUrl
+                || etoUstarevshiyUrl(tekuschiyUrl);
 
             this.forma.provider = kod;
 

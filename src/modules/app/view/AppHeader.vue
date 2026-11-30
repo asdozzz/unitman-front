@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useQuasar } from "quasar";
 import { useI18n } from "vue-i18n";
@@ -15,7 +15,9 @@ import {
 } from "@/components/ui";
 import type { GhSegmentedOption } from "@/components/ui";
 import { useAuthStore } from "@/modules/account/store/auth";
+import { useStorPaneliAiChata } from "@/modules/ai-chat/store/StorPaneliAiChata";
 import { useStorUvedomleniy } from "@/modules/notification/store/StorUvedomleniy";
+import { useStorNastroekPochty } from "@/modules/settings/store/StorNastroekPochty";
 import { saveAppSettings } from "@/utils/appSettings";
 
 const emit = defineEmits<{
@@ -34,6 +36,56 @@ const { email, getLocale, isAdmin, loaderIzmemeniyaYazika } =
 const storUvedomleniy = useStorUvedomleniy();
 const { neprochitannie } = storeToRefs(storUvedomleniy);
 
+const storPaneliAiChata = useStorPaneliAiChata();
+
+const storNastroekPochty = useStorNastroekPochty();
+const { configured, loading, status } = storeToRefs(storNastroekPochty);
+
+/**
+ * Предупреждение о ненастроенной почте видят только администраторы,
+ * и только когда статус уже загружен и почта действительно не готова.
+ */
+const pokazatPochtuNeNastroena = computed<boolean>(
+    () => isAdmin.value && status.value !== null && !configured.value,
+);
+
+/**
+ * Однократно загружает статус почты для индикатора в шапке.
+ *
+ * Повторные вызовы и параллельные запросы пропускаются, а сетевые ошибки
+ * намеренно игнорируются: индикатор не должен шуметь уведомлениями.
+ */
+let zagruzkaStatusaIdet = false;
+
+function zagruzitStatusPochty(): void {
+    if (
+        !isAdmin.value ||
+        status.value !== null ||
+        loading.value ||
+        zagruzkaStatusaIdet
+    ) {
+        return;
+    }
+
+    zagruzkaStatusaIdet = true;
+
+    void storNastroekPochty
+        .zagruzitStatus()
+        .catch(() => {
+            // Ошибка загрузки статуса не отображается в шапке.
+        })
+        .finally(() => {
+            zagruzkaStatusaIdet = false;
+        });
+}
+
+watch(isAdmin, zagruzitStatusPochty, { immediate: true });
+
+/** Переход к настройкам почты из предупреждения. */
+function otkrytNastroikiPochty(): void {
+    void router.push("/admin/mail");
+}
+
 const podpisUvedomleniy = computed<string>(() =>
     neprochitannie.value > 0
         ? t("app.header.notifications_unread", {
@@ -49,6 +101,11 @@ const znachenieBeydja = computed<string>(() =>
 /** Переход в раздел уведомлений. */
 function otkrytUvedomleniya(): void {
     void router.push("/notifications");
+}
+
+/** Открывает глобальный виджет AI-чата. */
+function otkrytChat(): void {
+    storPaneliAiChata.otkryt();
 }
 
 onMounted(() => {
@@ -174,6 +231,18 @@ function vyiti(): void {
             <div class="app-header__action">
                 <GhButton
                     variant="invisible"
+                    icon="copilot"
+                    :aria-label="t('app.header.ai_chat')"
+                    @click="otkrytChat"
+                />
+                <q-tooltip anchor="bottom middle" self="top middle">
+                    {{ t("app.header.ai_chat") }}
+                </q-tooltip>
+            </div>
+
+            <div class="app-header__action">
+                <GhButton
+                    variant="invisible"
                     :icon="temaIkona"
                     :aria-label="temaPodpis"
                     @click="pereklyuchitTemu"
@@ -193,6 +262,22 @@ function vyiti(): void {
                     :aria-label="t('app.header.language')"
                     @update:model-value="izmenitYazik"
                 />
+            </div>
+
+            <div
+                v-if="pokazatPochtuNeNastroena"
+                class="app-header__action app-header__mail"
+            >
+                <GhButton
+                    variant="invisible"
+                    icon="mail"
+                    class="app-header__mail-button"
+                    :aria-label="t('app.header.mail_not_configured')"
+                    @click="otkrytNastroikiPochty"
+                />
+                <q-tooltip anchor="bottom middle" self="top middle">
+                    {{ t("app.header.mail_not_configured_hint") }}
+                </q-tooltip>
             </div>
 
             <div class="app-header__action app-header__notifications">
@@ -373,6 +458,10 @@ function vyiti(): void {
 .app-header__language {
     display: inline-flex;
     align-items: center;
+}
+
+.app-header__mail-button :deep(.gh-icon) {
+    color: var(--fgColor-attention);
 }
 
 .app-header__notification-counter {

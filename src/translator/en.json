@@ -245,8 +245,11 @@
       "account_menu": "Account menu",
       "toggle_sidebar": "Collapse or expand sidebar",
       "role_admin": "Administrator",
+      "ai_chat": "AI Assistant",
       "role_user": "User",
       "email": "Email",
+      "mail_not_configured": "Mail is not configured",
+      "mail_not_configured_hint": "Mail is not configured. Click to set it up.",
       "runner_threats": "Needs attention: {count}",
       "runner_threats_aria": "Runners that need attention: {count}",
       "runner_threats_hint": "Open the Runners section",
@@ -271,11 +274,10 @@
         "accounts": "Accounts",
         "runners": "Runners",
         "settings": "Settings",
-        "ai_assistant": "AI Assistant",
-        "ai_sessions": "AI chat sessions",
         "sessions": "Sessions",
         "workspaces": "Workspaces",
-        "skills": "Skills"
+        "skills": "Skills",
+        "mail": "Mail"
       },
       "collapse": "Collapse sidebar",
       "expand": "Expand sidebar",
@@ -311,6 +313,7 @@
       "accounts": "Accounts",
       "repositories": "Repositories",
       "settings": "Settings",
+      "ai_chat": "Open or close AI Assistant",
       "toggle_sidebar": "Collapse or expand the sidebar",
       "help": "Show keyboard shortcuts"
     }
@@ -2268,10 +2271,17 @@
     }
   },
   "aiChat": {
-    "page": {
+    "widget": {
       "title": "AI Assistant",
-      "subtitle": "Manage the site in chat: the agent finds the right API tools and performs actions after confirmation.",
-      "new_chat": "New chat"
+      "subtitle": "Ask anything — the agent will find the right API tools.",
+      "open": "Open AI Assistant",
+      "close": "Close AI Assistant",
+      "expand": "Expand",
+      "collapse": "Collapse",
+      "sessions": "Sessions",
+      "back_to_chat": "Back to chat",
+      "new_chat": "New chat",
+      "tools": "Tools"
     },
     "composer": {
       "placeholder": "Describe what needs to be done…",
@@ -2307,6 +2317,7 @@
       "arguments": "Arguments",
       "result": "Result",
       "error": "Error",
+      "forbidden": "You do not have permission for this action. Contact an administrator.",
       "truncated": "The result was truncated for display.",
       "expand": "Show details",
       "collapse": "Hide details",
@@ -2355,8 +2366,6 @@
       }
     },
     "sessions": {
-      "title": "AI chat sessions",
-      "subtitle": "All saved conversations. Each card shows a single preview of the first message.",
       "new_session": "New session",
       "search_placeholder": "Search by title and messages",
       "include_archived": "Show archived",
@@ -2385,6 +2394,103 @@
       "delete_confirm_title": "Delete session?",
       "delete_confirm_description": "The session “{title}” and its entire history will be permanently deleted.",
       "delete_confirm_warning": "Deletion is available only for archived sessions."
+    }
+  },
+  "mail": {
+    "title": "Mail settings",
+    "description": "SMTP server used to send mail. Database settings take priority over MAILER_DSN.",
+    "form_title": "SMTP parameters",
+    "fields": {
+      "enabled": "Enable database settings",
+      "host": "SMTP host",
+      "port": "Port",
+      "encryption": "Encryption",
+      "username": "Username",
+      "password": "Password",
+      "clear_password": "Remove stored password",
+      "password_stored": "A password is stored. Leave the field empty to keep it.",
+      "password_absent": "No password is set.",
+      "from_address": "From address",
+      "from_name": "From name"
+    },
+    "placeholders": {
+      "host": "smtp.example.com",
+      "port": "587",
+      "username": "user@example.com",
+      "password_keep": "Empty — keep current",
+      "from_address": "noreply@example.com",
+      "from_name": "Unitman"
+    },
+    "hints": {
+      "enabled": "When database settings are enabled, MAILER_DSN is not used.",
+      "encryption": "none — no encryption, tls — STARTTLS, ssl — SMTPS.",
+      "clear_password": "The password will be removed when you save.",
+      "from_name": "Optional. Shown to recipients."
+    },
+    "encryption": {
+      "none": "No encryption",
+      "tls": "TLS (STARTTLS)",
+      "ssl": "SSL (SMTPS)"
+    },
+    "status": {
+      "loading_title": "Checking mail settings",
+      "loading_text": "The mail configuration status is still loading.",
+      "db_active_title": "Mail is configured",
+      "db_active_text": "SMTP settings from the database are active.",
+      "env_title": "MAILER_DSN is in use",
+      "env_text": "Database settings are disabled or incomplete. Mail is sent through MAILER_DSN.",
+      "not_configured_title": "Mail is not configured",
+      "not_configured_text": "Provide SMTP parameters and enable database settings.",
+      "missing_title": "Missing fields:",
+      "priority_title": "Settings priority",
+      "priority_text": "Database settings take priority. If they are disabled or incomplete, MAILER_DSN is used as a fallback."
+    },
+    "missing": {
+      "enabled": "Enabled",
+      "host": "Host",
+      "port": "Port",
+      "encryption": "Encryption",
+      "username": "Username",
+      "password": "Password",
+      "from_address": "From address",
+      "from_name": "From name"
+    },
+    "buttons": {
+      "save": "Save",
+      "test": "Send test email",
+      "retry": "Retry"
+    },
+    "test": {
+      "hint": "The test email will be sent to the administrator's address."
+    },
+    "messages": {
+      "saved_title": "Settings saved",
+      "saved": "The new SMTP settings have been applied.",
+      "test_sent_title": "Email sent",
+      "test_sent": "The test email was sent successfully."
+    },
+    "validation": {
+      "host_required": "Enter the SMTP host",
+      "port_range": "The port must be between 1 and 65535",
+      "from_address_required": "Enter the from address",
+      "from_address_invalid": "Invalid email address",
+      "password_required": "Enter a password for the SMTP username"
+    },
+    "errors": {
+      "invalid_host": "Invalid SMTP host",
+      "invalid_port": "Invalid port",
+      "invalid_encryption": "Invalid encryption type",
+      "invalid_from_address": "Invalid from address",
+      "username_too_long": "Username is too long",
+      "from_name_too_long": "From name is too long",
+      "not_configured": "Mail is not configured",
+      "send_failed": "Failed to send the test email",
+      "invalid_dsn": "Invalid SMTP configuration",
+      "key_not_configured": "Encryption key is not configured",
+      "invalid_key": "Invalid encryption key",
+      "encrypt_failed": "Failed to encrypt the password",
+      "decrypt_failed": "Failed to decrypt the password",
+      "access_denied": "Insufficient permissions"
     }
   },
   "skill": {

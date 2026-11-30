@@ -2,67 +2,89 @@
 /**
  * Конфигурация e2e-тестов интерфейса Unitman.
  *
+ * Два независимых проекта:
+ * - `mock` — быстрый UI-контур, где `/api/**` заменён моками. Нужен для
+ *   негативных состояний, ошибок сети и внешних систем (AI, OpenCode, OAuth).
+ * - `live` — реальный браузер против собранного фронта и бэкенда. Включается
+ *   `E2E_LIVE_STACK=1`; здесь проверяются CORS, cookie, JWT и настоящая БД.
+ *
  * Файл в формате CommonJS: `package.json` объявляет `"type": "module"`, а
- * Node.js 20 не умеет загружать `.ts`-конфиг в ESM-режиме. CJS-конфиг
- * загружается Playwright без транспиляции, тесты при этом остаются на TS.
- *
- * Тесты работают против Vite dev server, а бэкенд полностью заменён моками
- * HTTP API (см. `e2e/support/api.ts`). Это позволяет прогонять сценарии без
- * PostgreSQL, Temporal, RoadRunner и Centrifugo.
- *
- * Переменная `E2E_BASE_URL` позволяет направить тесты на уже поднятое
- * приложение (например, контейнер `unitman-front`) и отключить `webServer`.
+ * Node.js 20 не умеет загружать `.ts`-конфиг в ESM-режиме.
  */
 const { defineConfig, devices } = require("@playwright/test");
 
 const PORT = Number(process.env.E2E_PORT || 5173);
-const BASE_URL = process.env.E2E_BASE_URL || `http://127.0.0.1:${PORT}`;
+const MOCK_BASE_URL =
+  process.env.E2E_MOCK_BASE_URL || `http://127.0.0.1:${PORT}`;
+const LIVE = process.env.E2E_LIVE_STACK === "1";
+const LIVE_BASE_URL =
+  process.env.E2E_BASE_URL || "http://127.0.0.1:18033";
+const ARTIFACTS_DIR =
+  process.env.E2E_ARTIFACTS_DIR || "./e2e/.artifacts";
+const REPORT_DIR = process.env.E2E_REPORT_DIR || "e2e/report";
+
+const projects = [
+  {
+    name: "mock",
+    testMatch: /e2e[\\/]tests[\\/].*\.spec\.ts/u,
+    use: { ...devices["Desktop Chrome"], baseURL: MOCK_BASE_URL },
+  },
+];
+
+if (LIVE) {
+  projects.push({
+    name: "live",
+    testMatch: /e2e[\\/]live[\\/].*\.spec\.ts/u,
+    fullyParallel: false,
+    use: {
+      ...devices["Desktop Chrome"],
+      baseURL: LIVE_BASE_URL,
+      serviceWorkers: "block",
+      locale: "ru-RU",
+      timezoneId: "Asia/Yekaterinburg",
+    },
+  });
+}
 
 module.exports = defineConfig({
-  testDir: "./e2e/tests",
-  outputDir: "./e2e/.artifacts",
+  testDir: "./e2e",
+  outputDir: ARTIFACTS_DIR,
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
-  // Повторы включены и локально: Chromium в этом окружении периодически
-  // прерывает загрузку модулей Vite с `ERR_NETWORK_CHANGED`. Детерминированные
-  // ошибки повтором не маскируются — они падают все три раза.
-  retries: 2,
-  // Ограничиваем параллелизм: при большом числе воркеров Vite dev server
-  // не успевает прогреться, и часть тестов падает по таймауту на первом
-  // проходе. Значение можно переопределить через E2E_WORKERS.
-  workers: process.env.E2E_WORKERS
-    ? Number(process.env.E2E_WORKERS)
-    : 2,
+  // Повторы включены и локально: Chromium в контейнерах периодически
+  // прерывает загрузку модулей Vite с ERR_NETWORK_CHANGED. Для live-контура
+  // повтор только один: детерминированные падения не маскируются.
+  retries: LIVE ? 1 : 2,
+  // Ограничиваем параллелизм: Vite не успевает прогреться при большом числе
+  // воркеров. Live-контур серийный, потому что работает с общей БД.
+  workers: LIVE
+    ? 1
+    : process.env.E2E_WORKERS
+      ? Number(process.env.E2E_WORKERS)
+      : 2,
   reporter: [
     ["list"],
-    ["html", { outputFolder: "e2e/report", open: "never" }],
+    ["html", { outputFolder: REPORT_DIR, open: "never" }],
   ],
-  // Первый прогрев Vite может занимать больше 5 секунд: зависимости
-  // предсобираются, а маршруты компилируются лениво при первом обращении.
-  // При параллельном запуске это легко превышает 15 секунд, поэтому даём
-  // приложению время догрузиться, не превращая это в flaky-тест.
   expect: { timeout: 30_000 },
   use: {
     actionTimeout: 30_000,
     navigationTimeout: 30_000,
-    baseURL: BASE_URL,
-    locale: "ru-RU",
     viewport: { width: 1440, height: 900 },
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     video: "retain-on-failure",
   },
-  projects: [
-    {
-      name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
-    },
-  ],
-  webServer: process.env.E2E_BASE_URL
+  projects,
+  globalSetup: LIVE
+    ? require.resolve("./e2e/live/global-setup.ts")
+    : undefined,
+  // Vite нужен только mock-проекту. Live работает против собранного фронта.
+  webServer: LIVE
     ? undefined
     : {
         command: `yarn dev --host 127.0.0.1 --port ${PORT}`,
-        url: BASE_URL,
+        url: MOCK_BASE_URL,
         reuseExistingServer: !process.env.CI,
         timeout: 120000,
         env: {

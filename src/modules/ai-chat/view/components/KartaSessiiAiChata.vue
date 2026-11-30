@@ -12,9 +12,16 @@ import dayjs from "dayjs";
 import { GhButton, GhIcon, GhLabel } from "@/components/ui";
 import type { AiChatSession } from "@/modules/ai-chat/model/types";
 
-const props = defineProps<{
-    session: AiChatSession;
-}>();
+const props = withDefaults(
+    defineProps<{
+        session: AiChatSession;
+        /** Компактный вид для глобального виджета: меньше отступов и шрифт. */
+        compact?: boolean;
+    }>(),
+    {
+        compact: false,
+    },
+);
 
 const emit = defineEmits<{
     (e: "open"): void;
@@ -56,7 +63,13 @@ const prichinaArhiva = computed<string>(() => {
 </script>
 
 <template>
-    <article class="session-card primer" :class="{ 'session-card--archived': session.archived }">
+    <article
+        class="session-card primer"
+        :class="{
+            'session-card--archived': session.archived,
+            'session-card--compact': compact,
+        }"
+    >
         <header class="session-card__header">
             <div class="session-card__title-row">
                 <h3 class="session-card__title">{{ zagolovok }}</h3>
@@ -140,6 +153,24 @@ const prichinaArhiva = computed<string>(() => {
 
 .session-card--archived {
     background-color: var(--bgColor-muted);
+}
+
+.session-card--compact {
+    gap: 8px;
+    padding: 10px 12px;
+}
+
+.session-card--compact .session-card__title {
+    font-size: var(--fontSize-body);
+}
+
+.session-card--compact .session-card__preview {
+    font-size: var(--fontSize-caption);
+    -webkit-line-clamp: 2;
+}
+
+.session-card--compact .session-card__actions {
+    gap: 4px;
 }
 
 .session-card__header {

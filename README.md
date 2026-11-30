@@ -272,12 +272,21 @@ await apiClient.post("/unit/create", params);
 
 ## E2E-тесты интерфейса
 
-Сквозные UI-тесты живут в [`e2e/`](e2e) и запускаются Playwright против Vite dev server.
-Бэкенд заменён моками HTTP API, поэтому для прогона не нужны PostgreSQL, Temporal,
-RoadRunner и Centrifugo.
+Сквозные UI-тесты живут в [`e2e/`](e2e) и разделены на два контура.
+
+**Mock** — быстрый контур без инфраструктуры: `/api/**` заменён моками. Нужен для
+негативных состояний, ошибок и внешних систем (AI, OpenCode, OAuth).
+
+**Live** — реальный браузер против собранного фронта и настоящего API с PostgreSQL,
+Temporal, RoadRunner и Mailpit. Здесь проверяются CORS, preflight, JWT, refresh-cookie,
+CSRF-guard и настоящие данные.
 
 - Тест-кейсы и матрица покрытия: [`docs/e2e-test-cases.md`](docs/e2e-test-cases.md)
-- Запуск: `yarn test:e2e`
+- Mock-прогон: `yarn test:e2e`
+- Live-прогон: `yarn test:e2e:live` (нужен поднятый e2e-стенд, см. ниже)
+- Поднять стенд: `cd ../unitman && ./scripts/e2e/up.sh`
+- Локальный Vite для live: `yarn dev --mode e2e --port 5174` и
+  `E2E_BASE_URL=http://127.0.0.1:5174`
 - Интерактивный UI-режим: `yarn test:e2e:ui`
 - HTML-отчёт: `yarn test:e2e:report`
 - Запуск в официальном образе Playwright (если на хосте нет системных библиотек Chromium):

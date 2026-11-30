@@ -245,8 +245,11 @@
       "account_menu": "Меню аккаунта",
       "toggle_sidebar": "Свернуть или развернуть меню",
       "role_admin": "Администратор",
+      "ai_chat": "AI-помощник",
       "role_user": "Пользователь",
       "email": "Email",
+      "mail_not_configured": "Почта не настроена",
+      "mail_not_configured_hint": "Почта не настроена. Нажмите, чтобы настроить.",
       "runner_threats": "Требуют внимания: {count}",
       "runner_threats_aria": "Раннеры, требующие внимания: {count}",
       "runner_threats_hint": "Открыть раздел «Раннеры»",
@@ -271,11 +274,10 @@
         "accounts": "Аккаунты",
         "runners": "Раннеры",
         "settings": "Настройки",
-        "ai_assistant": "ИИ-помощник",
-        "ai_sessions": "Сессии AI-чата",
         "sessions": "Сессии",
         "workspaces": "Workspaces",
-        "skills": "Навыки"
+        "skills": "Навыки",
+        "mail": "Почта"
       },
       "collapse": "Свернуть меню",
       "expand": "Развернуть меню",
@@ -311,6 +313,7 @@
       "accounts": "Аккаунты",
       "repositories": "Репозитории",
       "settings": "Настройки",
+      "ai_chat": "Открыть или закрыть AI-помощника",
       "toggle_sidebar": "Свернуть или развернуть меню",
       "help": "Показать горячие клавиши"
     }
@@ -2268,10 +2271,17 @@
     }
   },
   "aiChat": {
-    "page": {
+    "widget": {
       "title": "AI-помощник",
-      "subtitle": "Управляйте сайтом в чате: агент находит нужные API-инструменты и выполняет действия после подтверждения.",
-      "new_chat": "Новый чат"
+      "subtitle": "Спросите что угодно — агент найдёт нужные API-инструменты.",
+      "open": "Открыть AI-помощника",
+      "close": "Закрыть AI-помощника",
+      "expand": "Развернуть",
+      "collapse": "Свернуть",
+      "sessions": "Сессии",
+      "back_to_chat": "Вернуться в чат",
+      "new_chat": "Новый чат",
+      "tools": "Инструменты"
     },
     "composer": {
       "placeholder": "Опишите, что нужно сделать…",
@@ -2307,6 +2317,7 @@
       "arguments": "Аргументы",
       "result": "Результат",
       "error": "Ошибка",
+      "forbidden": "Недостаточно прав для этого действия. Обратитесь к администратору.",
       "truncated": "Результат сокращён для отображения.",
       "expand": "Показать детали",
       "collapse": "Скрыть детали",
@@ -2355,8 +2366,6 @@
       }
     },
     "sessions": {
-      "title": "Сессии AI-чата",
-      "subtitle": "Все сохранённые диалоги. В карточке показывается одно превью первого сообщения.",
       "new_session": "Новая сессия",
       "search_placeholder": "Поиск по заголовку и сообщениям",
       "include_archived": "Показывать архивные",
@@ -2385,6 +2394,103 @@
       "delete_confirm_title": "Удалить сессию?",
       "delete_confirm_description": "Сессия «{title}» и вся её история будут удалены без возможности восстановления.",
       "delete_confirm_warning": "Удаление доступно только для архивной сессии."
+    }
+  },
+  "mail": {
+    "title": "Настройки почты",
+    "description": "SMTP-сервер для отправки писем. Настройки из базы данных имеют приоритет над MAILER_DSN.",
+    "form_title": "SMTP-параметры",
+    "fields": {
+      "enabled": "Включить настройки из базы",
+      "host": "SMTP-хост",
+      "port": "Порт",
+      "encryption": "Шифрование",
+      "username": "Пользователь",
+      "password": "Пароль",
+      "clear_password": "Удалить сохранённый пароль",
+      "password_stored": "Пароль сохранён. Оставьте поле пустым, чтобы не менять его.",
+      "password_absent": "Пароль не задан.",
+      "from_address": "Адрес отправителя",
+      "from_name": "Имя отправителя"
+    },
+    "placeholders": {
+      "host": "smtp.example.com",
+      "port": "587",
+      "username": "user@example.com",
+      "password_keep": "Пусто — оставить текущий",
+      "from_address": "noreply@example.com",
+      "from_name": "Unitman"
+    },
+    "hints": {
+      "enabled": "Когда настройки из базы включены, MAILER_DSN не используется.",
+      "encryption": "none — без шифрования, tls — STARTTLS, ssl — SMTPS.",
+      "clear_password": "Пароль будет удалён при сохранении.",
+      "from_name": "Необязательно. Показывается получателям."
+    },
+    "encryption": {
+      "none": "Без шифрования",
+      "tls": "TLS (STARTTLS)",
+      "ssl": "SSL (SMTPS)"
+    },
+    "status": {
+      "loading_title": "Проверка настроек почты",
+      "loading_text": "Статус почтовой конфигурации ещё загружается.",
+      "db_active_title": "Почта настроена",
+      "db_active_text": "Активны настройки SMTP из базы данных.",
+      "env_title": "Используется MAILER_DSN",
+      "env_text": "Настройки из базы данных отключены или неполные. Письма отправляются через MAILER_DSN.",
+      "not_configured_title": "Почта не настроена",
+      "not_configured_text": "Укажите SMTP-параметры и включите настройки из базы данных.",
+      "missing_title": "Не хватает полей:",
+      "priority_title": "Приоритет настроек",
+      "priority_text": "Настройки из базы данных имеют приоритет. Если они отключены или неполные, используется MAILER_DSN."
+    },
+    "missing": {
+      "enabled": "Включение",
+      "host": "Хост",
+      "port": "Порт",
+      "encryption": "Шифрование",
+      "username": "Пользователь",
+      "password": "Пароль",
+      "from_address": "Адрес отправителя",
+      "from_name": "Имя отправителя"
+    },
+    "buttons": {
+      "save": "Сохранить",
+      "test": "Отправить тестовое письмо",
+      "retry": "Повторить"
+    },
+    "test": {
+      "hint": "Тестовое письмо будет отправлено на адрес администратора."
+    },
+    "messages": {
+      "saved_title": "Настройки сохранены",
+      "saved": "Новые SMTP-настройки применены.",
+      "test_sent_title": "Письмо отправлено",
+      "test_sent": "Тестовое письмо успешно отправлено."
+    },
+    "validation": {
+      "host_required": "Укажите SMTP-хост",
+      "port_range": "Порт должен быть от 1 до 65535",
+      "from_address_required": "Укажите адрес отправителя",
+      "from_address_invalid": "Некорректный email-адрес",
+      "password_required": "Укажите пароль для пользователя SMTP"
+    },
+    "errors": {
+      "invalid_host": "Некорректный SMTP-хост",
+      "invalid_port": "Некорректный порт",
+      "invalid_encryption": "Некорректный тип шифрования",
+      "invalid_from_address": "Некорректный адрес отправителя",
+      "username_too_long": "Пользователь слишком длинный",
+      "from_name_too_long": "Имя отправителя слишком длинное",
+      "not_configured": "Почта не настроена",
+      "send_failed": "Не удалось отправить тестовое письмо",
+      "invalid_dsn": "Некорректная конфигурация SMTP",
+      "key_not_configured": "Ключ шифрования не настроен",
+      "invalid_key": "Некорректный ключ шифрования",
+      "encrypt_failed": "Не удалось зашифровать пароль",
+      "decrypt_failed": "Не удалось расшифровать пароль",
+      "access_denied": "Недостаточно прав"
     }
   },
   "skill": {

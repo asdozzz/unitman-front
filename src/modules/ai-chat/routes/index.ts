@@ -1,28 +1,32 @@
-import AiChatView from "@/modules/ai-chat/view/AiChatView.vue";
+import RedirectNaChat from "@/modules/ai-chat/view/components/RedirectNaChat.vue";
 
+/**
+ * Legacy-маршруты AI-чата.
+ *
+ * Отдельных страниц больше нет: чат и список сессий живут в глобальном виджете.
+ * Маршруты сохранены только для старых ссылок и закладок — они открывают виджет
+ * в нужном режиме и уводят пользователя на главную.
+ */
 export default [
     {
         path: '/ai/chat',
-        component: AiChatView,
+        component: RedirectNaChat,
         name: 'ai_chat',
         meta: {
             titleKey: 'app.tabs.ai_assistant',
         },
     },
     {
-        // Экран списка сессий создаёт A6. Ленивая загрузка, чтобы маршрут не
-        // тянул UI-код в основной бандл.
         path: '/ai/chat/sessions',
-        component: () => import('@/modules/ai-chat/view/SpisokSessiyAiChataView.vue'),
+        component: RedirectNaChat,
         name: 'ai_chat_sessions',
         meta: {
             titleKey: 'app.tabs.ai_assistant',
         },
     },
     {
-        // Сессионный чат: UI дорабатывает A6, история и ходы — A5.
         path: '/ai/chat/:id',
-        component: AiChatView,
+        component: RedirectNaChat,
         name: 'ai_chat_session',
         meta: {
             titleKey: 'app.tabs.ai_assistant',

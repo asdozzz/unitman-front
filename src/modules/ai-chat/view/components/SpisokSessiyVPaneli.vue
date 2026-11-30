@@ -1,24 +1,24 @@
 <script setup lang="ts">
 /**
- * Отдельный экран списка сессий AI-чата.
+ * Список сессий AI-чата внутри глобального виджета.
  *
- * Источник истины — серверный список: пустые сессии скрыты, превью ровно
- * одно на карточку, пагинация и поиск выполняются на бэкенде. Активную
- * сессию можно архивировать, архивную — открыть или удалить.
+ * Полностью серверный список: пустые сессии скрыты, превью одно на карточку,
+ * пагинация и поиск выполняются на бэкенде. Активную сессию можно
+ * архивировать, архивную — открыть или удалить.
  */
-import { computed, onMounted, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useI18n } from "vue-i18n";
-import { useRouter } from "vue-router";
 import {
     GhBanner,
     GhButton,
     GhDialog,
     GhEmptyState,
     GhInput,
-    GhPageHeader,
 } from "@/components/ui";
+import { useEdiniyAiAgentChat } from "@/modules/ai-chat/composables/useEdiniyAiAgentChat";
 import { useStorSessiyAiChata } from "@/modules/ai-chat/store/StorSessiyAiChata";
+import { useStorPaneliAiChata } from "@/modules/ai-chat/store/StorPaneliAiChata";
 import type {
     AiChatServiceResult,
     AiChatSession,
@@ -26,7 +26,9 @@ import type {
 import KartaSessiiAiChata from "@/modules/ai-chat/view/components/KartaSessiiAiChata.vue";
 
 const { t } = useI18n();
-const router = useRouter();
+
+const chat = useEdiniyAiAgentChat();
+const panel = useStorPaneliAiChata();
 const store = useStorSessiyAiChata();
 
 const {
@@ -37,6 +39,7 @@ const {
     hasMore,
     loaderSpiska,
     oshibkaSpiska,
+    session,
     udalyayemiId,
 } = storeToRefs(store);
 
@@ -63,12 +66,22 @@ const pustSpisok = computed<boolean>(
     () => !loaderSpiska.value && items.value.length === 0,
 );
 
-onMounted(() => {
-    store.sbrositSpisok();
-    poisk.value = "";
-    includeArchived.value = false;
-    void store.zagruzitSpisok({ includeArchived: false, offset: 0 });
-});
+/** Каждое открытие режима списка перечитывает первую страницу. */
+watch(
+    () => panel.pokazyvaetSpisok,
+    (pokazat) => {
+        if (!pokazat) {
+            return;
+        }
+
+        oshibkaDeystviya.value = null;
+        store.sbrositSpisok();
+        poisk.value = "";
+        includeArchived.value = false;
+        void store.zagruzitSpisok({ includeArchived: false, offset: 0 });
+    },
+    { immediate: true },
+);
 
 function izmenitPoisk(value: string | number | null): void {
     poisk.value = value === null ? "" : String(value);
@@ -86,15 +99,25 @@ function izmenitArhiv(event: Event): void {
     });
 }
 
-function otkryt(session: AiChatSession): void {
-    void router.push({
-        name: "ai_chat_session",
-        params: { id: session.id },
-    });
+/** Открывает сессию и переключает виджет в режим диалога. */
+async function otkryt(vybrannaaya: AiChatSession): Promise<void> {
+    oshibkaDeystviya.value = null;
+
+    const uspeh = await chat.loadSessionById(vybrannaaya.id);
+
+    if (!uspeh) {
+        oshibkaDeystviya.value = store.oshibkaSessii ?? t("aiChat.errors.title");
+
+        return;
+    }
+
+    panel.pokazatChat();
 }
 
 function novayaSessiya(): void {
-    void router.push({ name: "ai_chat" });
+    chat.reset();
+    panel.zapomnitSessiyu(null);
+    panel.pokazatChat();
 }
 
 function tekstOshibki(result: AiChatServiceResult<unknown>): string {
@@ -105,41 +128,52 @@ function tekstOshibki(result: AiChatServiceResult<unknown>): string {
     return result.errorKey === null ? t("aiChat.errors.title") : t(result.errorKey);
 }
 
-async function arhivirovat(session: AiChatSession): Promise<void> {
+async function arhivirovat(vybrannaaya: AiChatSession): Promise<void> {
     oshibkaDeystviya.value = null;
 
-    const result = await store.arhivirovatSessiyu(session.id);
+    const result = await store.arhivirovatSessiyu(vybrannaaya.id);
 
     if (!result.ok) {
         oshibkaDeystviya.value = tekstOshibki(result);
     }
 }
 
-function zaprositUdalenie(session: AiChatSession): void {
-    if (!session.archived) {
+function zaprositUdalenie(vybrannaaya: AiChatSession): void {
+    if (!vybrannaaya.archived) {
         return;
     }
 
     oshibkaDeystviya.value = null;
-    kUdaleniyu.value = session;
+    kUdaleniyu.value = vybrannaaya;
 }
 
 async function podtverditUdalenie(): Promise<void> {
-    const session = kUdaleniyu.value;
+    const vybrannaaya = kUdaleniyu.value;
 
-    if (session === null) {
+    if (vybrannaaya === null) {
         return;
     }
 
-    const result = await store.udalitSessiyu(session.id);
+    const bilaOtkryta = session.value?.id === vybrannaaya.id;
+    const result = await store.udalitSessiyu(vybrannaaya.id);
 
-    if (result.ok) {
-        kUdaleniyu.value = null;
+    if (!result.ok) {
+        oshibkaDeystviya.value = tekstOshibki(result);
 
         return;
     }
 
-    oshibkaDeystviya.value = tekstOshibki(result);
+    kUdaleniyu.value = null;
+
+    // Удалённая сессия больше не существует: чистим и ленту агента, и ссылку
+    // для восстановления после перезагрузки.
+    if (bilaOtkryta) {
+        chat.reset();
+    }
+
+    if (panel.posledniyIdSessii === vybrannaaya.id) {
+        panel.zapomnitSessiyu(null);
+    }
 }
 
 function sleduyushaya(): void {
@@ -152,22 +186,8 @@ function predidushaya(): void {
 </script>
 
 <template>
-    <div class="ai-sessions">
-        <GhPageHeader
-            :title="t('aiChat.sessions.title')"
-            :description="t('aiChat.sessions.subtitle')"
-        >
-            <template #actions>
-                <GhButton
-                    variant="primary"
-                    icon="plus"
-                    :label="t('aiChat.sessions.new_session')"
-                    @click="novayaSessiya"
-                />
-            </template>
-        </GhPageHeader>
-
-        <div class="ai-sessions__toolbar">
+    <div class="spisok">
+        <div class="spisok__toolbar">
             <GhInput
                 :model-value="poisk"
                 type="search"
@@ -176,7 +196,7 @@ function predidushaya(): void {
                 @update:model-value="izmenitPoisk"
             />
 
-            <label class="ai-sessions__toggle">
+            <label class="spisok__toggle">
                 <input
                     type="checkbox"
                     :checked="includeArchived"
@@ -190,7 +210,7 @@ function predidushaya(): void {
             v-if="oshibkaSpiska"
             variant="danger"
             :title="t('aiChat.sessions.load_error_title')"
-            class="ai-sessions__banner"
+            class="spisok__banner"
         >
             {{ oshibkaSpiska }}
         </GhBanner>
@@ -199,12 +219,12 @@ function predidushaya(): void {
             v-if="oshibkaDeystviya"
             variant="danger"
             :title="t('aiChat.errors.title')"
-            class="ai-sessions__banner"
+            class="spisok__banner"
         >
             {{ oshibkaDeystviya }}
         </GhBanner>
 
-        <div v-if="loaderSpiska" class="ai-sessions__loading">
+        <div v-if="loaderSpiska" class="spisok__loading">
             {{ t("aiChat.sessions.loading") }}
         </div>
 
@@ -217,6 +237,7 @@ function predidushaya(): void {
             <template #actions>
                 <GhButton
                     variant="primary"
+                    size="sm"
                     icon="plus"
                     :label="t('aiChat.sessions.new_session')"
                     @click="novayaSessiya"
@@ -224,34 +245,35 @@ function predidushaya(): void {
             </template>
         </GhEmptyState>
 
-        <div v-else class="ai-sessions__list">
+        <div v-else class="spisok__items">
             <KartaSessiiAiChata
-                v-for="session in items"
-                :key="session.id"
-                :session="session"
-                @open="otkryt(session)"
-                @archive="arhivirovat(session)"
-                @delete="zaprositUdalenie(session)"
+                v-for="element in items"
+                :key="element.id"
+                :session="element"
+                compact
+                @open="otkryt(element)"
+                @archive="arhivirovat(element)"
+                @delete="zaprositUdalenie(element)"
             />
         </div>
 
-        <footer v-if="total > 0" class="ai-sessions__pagination">
-            <span class="ai-sessions__range">
+        <footer v-if="total > 0" class="spisok__pagination">
+            <span class="spisok__range">
                 {{ t("aiChat.sessions.range", { from: pervayaStranica, to: poslednyayaStranica, total }) }}
             </span>
 
-            <div class="ai-sessions__pagination-actions">
+            <div class="spisok__pagination-actions">
                 <GhButton
                     size="sm"
                     icon="arrow-left"
-                    :label="t('aiChat.sessions.previous')"
+                    :aria-label="t('aiChat.sessions.previous')"
                     :disabled="offset === 0 || loaderSpiska"
                     @click="predidushaya"
                 />
                 <GhButton
                     size="sm"
                     icon-right="arrow-right"
-                    :label="t('aiChat.sessions.next')"
+                    :aria-label="t('aiChat.sessions.next')"
                     :disabled="!hasMore || loaderSpiska"
                     @click="sleduyushaya"
                 />
@@ -263,10 +285,10 @@ function predidushaya(): void {
             :title="t('aiChat.sessions.delete_confirm_title')"
             width="420px"
         >
-            <p class="ai-sessions__dialog-text">
+            <p class="spisok__dialog-text">
                 {{ t("aiChat.sessions.delete_confirm_description", { title: kUdaleniyu?.title }) }}
             </p>
-            <p class="ai-sessions__dialog-warning">
+            <p class="spisok__dialog-warning">
                 {{ t("aiChat.sessions.delete_confirm_warning") }}
             </p>
 
@@ -288,74 +310,77 @@ function predidushaya(): void {
 </template>
 
 <style scoped>
-.ai-sessions {
+.spisok {
     display: flex;
+    flex: 1;
     flex-direction: column;
-    gap: 16px;
-    font-family: var(--fontStack-system);
+    gap: 12px;
+    min-height: 0;
+    padding: 12px;
+    overflow-y: auto;
 }
 
-.ai-sessions__toolbar {
+.spisok__toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
 }
 
-.ai-sessions__toolbar :deep(.gh-input) {
-    flex: 1 1 260px;
+.spisok__toolbar :deep(.gh-input) {
+    flex: 1 1 180px;
 }
 
-.ai-sessions__toggle {
+.spisok__toggle {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     color: var(--fgColor-default);
-    font-size: var(--fontSize-body);
+    font-size: var(--fontSize-caption);
     cursor: pointer;
 }
 
-.ai-sessions__banner {
+.spisok__banner {
     flex-shrink: 0;
 }
 
-.ai-sessions__loading {
+.spisok__loading {
     padding: 24px;
     color: var(--fgColor-muted);
     text-align: center;
 }
 
-.ai-sessions__list {
+.spisok__items {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
 }
 
-.ai-sessions__pagination {
+.spisok__pagination {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 8px;
     padding-top: 4px;
 }
 
-.ai-sessions__range {
+.spisok__range {
     color: var(--fgColor-muted);
     font-size: var(--fontSize-caption);
 }
 
-.ai-sessions__pagination-actions {
+.spisok__pagination-actions {
     display: flex;
     gap: 8px;
 }
 
-.ai-sessions__dialog-text {
+.spisok__dialog-text {
     margin: 0;
     font-size: var(--fontSize-body);
 }
 
-.ai-sessions__dialog-warning {
+.spisok__dialog-warning {
     margin: 8px 0 0;
     color: var(--fgColor-danger);
     font-size: var(--fontSize-caption);

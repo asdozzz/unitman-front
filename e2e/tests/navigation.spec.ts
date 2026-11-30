@@ -14,9 +14,10 @@ test.describe("Навигация и доступ", () => {
     await expect(navigaciya).toBeVisible();
     await expect(navigaciya.getByText("Главная", { exact: true })).toBeVisible();
     await expect(navigaciya.getByText("Юниты", { exact: true })).toBeVisible();
+    // AI-чат переехал в глобальный виджет: пунктов в сайдбаре больше нет.
     await expect(
       navigaciya.getByText("ИИ-помощник", { exact: true }),
-    ).toBeVisible();
+    ).toHaveCount(0);
     await expect(
       navigaciya.getByText("Настройки", { exact: true }),
     ).toBeVisible();

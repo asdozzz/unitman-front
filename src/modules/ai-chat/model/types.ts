@@ -82,6 +82,24 @@ export interface OpenApiToolSearchResult {
 export interface SearchApiEndpointsResult {
     ok: true;
     results: OpenApiToolSearchResult[];
+    /** Подсказка модели, если поиск не дал результатов. */
+    hint?: string;
+    /** `true`, если этот же запрос уже выполнялся в текущем ходе. */
+    repeated?: boolean;
+    /**
+     * Состояние реестра при пустом результате.
+     *
+     * Заполняется только в dev-сборке, чтобы отличать «операция не
+     * подключена» от «реестр не инициализирован» без доступа к консоли
+     * браузера: данные сохраняются в tool-сообщении.
+     */
+    diagnostics?: {
+        registryReady: boolean;
+        catalogSize: number;
+        visibleTools: number;
+        userRoles: string[];
+        tokens: string[];
+    };
 }
 
 /** Произвольная JSON Schema после санитизации. */
@@ -96,6 +114,7 @@ export type ToolExecutionErrorKind =
     | 'confirmation_required'
     | 'invalid_arguments'
     | 'unknown_tool'
+    | 'forbidden'
     | 'http_error'
     | 'transport_error';
 

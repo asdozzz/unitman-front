@@ -387,7 +387,10 @@ export type paths = {
         };
         get?: never;
         put?: never;
-        /** Регистрация аккаунта */
+        /**
+         * Регистрация аккаунта
+         * @description Создаёт аккаунт администратором и отправляет временный пароль на email. Обязательные поля: email, roles (строка, например ROLE_USER) и locale (например ru). Если пользователь не указал роль или локаль — уточните их перед вызовом.
+         */
         post: operations["post_app_account_infra_account_register"];
         delete?: never;
         options?: never;
@@ -460,6 +463,58 @@ export type paths = {
         put?: never;
         /** Подтвердить email кодом из письма */
         post: operations["post_app_account_infra_account_verifyemail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/mailSettings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Текущие SMTP-настройки (администратор) */
+        get: operations["admin_mail_settings_get"];
+        put?: never;
+        /** Сохранить SMTP-настройки (администратор) */
+        post: operations["admin_mail_settings_save"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/mailSettings/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Статус эффективной конфигурации почты (администратор) */
+        get: operations["admin_mail_settings_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/mailSettings/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Отправить тестовое письмо (администратор) */
+        post: operations["admin_mail_settings_test"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1138,6 +1193,125 @@ export type paths = {
         get: operations["get_app_account_infra_oauth_providers"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/opencode/agent-modes/izmenit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Изменить мод агента */
+        post: operations["post_app_opencode_infra_agentmode_izmenit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/opencode/agent-modes/nastroit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Настроить мод для текущего пользователя */
+        post: operations["post_app_opencode_infra_agentmode_nastroit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/opencode/agent-modes/poUmolchaniyu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Назначить дефолтный мод для типа чата */
+        post: operations["post_app_opencode_infra_agentmode_poumolchaniyu"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/opencode/agent-modes/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Полный мод агента */
+        post: operations["post_app_opencode_infra_agentmode_read"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/opencode/agent-modes/sozdat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Создать мод агента */
+        post: operations["post_app_opencode_infra_agentmode_sozdat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/opencode/agent-modes/spisok": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Доступные моды агентов и настройки текущего пользователя */
+        get: operations["get_app_opencode_infra_agentmode_spisok"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/opencode/agent-modes/udalit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Архивировать мод агента */
+        post: operations["post_app_opencode_infra_agentmode_udalit"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4298,6 +4472,38 @@ export type components = {
             /** @description Подсказка токена (последние символы), открытый секрет не возвращается */
             tokenHint: string;
         };
+        /** @description SMTP-настройки без пароля (NastroikiPochtiReadModel::toArray) */
+        MailSettings: {
+            enabled: boolean;
+            /** @enum {string} */
+            encryption: "none" | "tls" | "ssl";
+            /** Format: email */
+            fromAddress: string;
+            fromName: string;
+            /** @description Признак наличия пароля. Сам пароль и его шифротекст никогда не раскрываются. */
+            hasPassword: boolean;
+            host: string;
+            /** @example 587 */
+            port: number;
+            /**
+             * @description Unix timestamp последнего изменения (0 — настройки не сохранены)
+             * @example 1762000000
+             */
+            updatedAt: number;
+            username: string;
+        };
+        /** @description Статус эффективной конфигурации почты (StatusPochtyReadModel::toArray) */
+        MailStatus: {
+            configured: boolean;
+            missingFields: string[];
+            /** @enum {string} */
+            source: "db" | "env" | "none";
+        };
+        /** @description Результат отправки тестового письма */
+        MailTestResult: {
+            /** @example true */
+            sent: boolean;
+        };
         /** @description Аккаунт для администрирования (AccountForManaging) */
         ManagedAccount: {
             /** Format: email */
@@ -5005,6 +5211,10 @@ export type components = {
             /** Format: uuid */
             id: string;
         };
+        ProveritPochtu: {
+            /** @default  */
+            recipient?: string;
+        };
         /** @description Элемент каталога провайдеров OpenCode (ProvayderOpenCodeReadModel); список моделей запрашивается отдельно */
         ProviderOpenCode: {
             /**
@@ -5259,6 +5469,29 @@ export type components = {
         SobratUnit: {
             /** Format: uuid */
             id: string;
+        };
+        SohranitNastroikiPochti: {
+            /** @default false */
+            clearPassword?: boolean;
+            /** @default true */
+            enabled?: boolean;
+            /**
+             * @default tls
+             * @enum {string}
+             */
+            encryption?: "none" | "tls" | "ssl";
+            /** @default  */
+            fromAddress?: string;
+            /** @default  */
+            fromName?: string;
+            /** @default  */
+            host?: string;
+            /** @default null */
+            password?: string | null;
+            /** @default 587 */
+            port?: number;
+            /** @default  */
+            username?: string;
         };
         /** @description Состояние сессии для интерфейса (SostoyanieSessiiReadModel); правило `canAcceptMessages` совпадает с гейтом старта хода */
         SostoyanieSessii: {
@@ -7227,6 +7460,13 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Недостаточно прав (security.access_denied) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Ошибка обработки (FailEnvelope либо ErrorEnvelope) */
             500: {
                 headers: {
@@ -7371,6 +7611,218 @@ export interface operations {
             };
             /** @description Ошибка обработки (FailEnvelope либо ErrorEnvelope) */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admin_mail_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Настройки SMTP; пароль не раскрывается, только hasPassword */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["MailSettings"];
+                        /**
+                         * @example success
+                         * @enum {string}
+                         */
+                        status?: "success";
+                    };
+                };
+            };
+            /** @description Не авторизован */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Недостаточно прав (не администратор) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admin_mail_settings_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default false */
+                    clearPassword?: boolean;
+                    /** @default true */
+                    enabled?: boolean;
+                    /** @enum {string} */
+                    encryption: "none" | "tls" | "ssl";
+                    /** Format: email */
+                    fromAddress: string;
+                    fromName?: string;
+                    host: string;
+                    /** Format: password */
+                    password?: string;
+                    /** @default 587 */
+                    port: number;
+                    username?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Сохранённые настройки (без пароля) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["MailSettings"];
+                        /**
+                         * @example success
+                         * @enum {string}
+                         */
+                        status?: "success";
+                    };
+                };
+            };
+            /** @description Не авторизован */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Недостаточно прав (не администратор) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Некорректные настройки */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admin_mail_settings_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Источник настроек, признак готовности и недостающие поля */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["MailStatus"];
+                        /**
+                         * @example success
+                         * @enum {string}
+                         */
+                        status?: "success";
+                    };
+                };
+            };
+            /** @description Не авторизован */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Недостаточно прав (не администратор) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    admin_mail_settings_test: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    recipient?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Тестовое письмо отправлено */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["MailTestResult"];
+                        /**
+                         * @example success
+                         * @enum {string}
+                         */
+                        status?: "success";
+                    };
+                };
+            };
+            /** @description Не авторизован */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Недостаточно прав (не администратор) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Почта не настроена или получатель некорректен */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ошибка отправки через SMTP */
+            502: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8840,6 +9292,158 @@ export interface operations {
             };
         };
     };
+    post_app_opencode_infra_agentmode_izmenit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Версия мода */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_app_opencode_infra_agentmode_nastroit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Настройки мода */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_app_opencode_infra_agentmode_poumolchaniyu: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Дефолт сохранён */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_app_opencode_infra_agentmode_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    id: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Мод */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_app_opencode_infra_agentmode_sozdat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Идентификатор мода */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_app_opencode_infra_agentmode_spisok: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Список модов */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_app_opencode_infra_agentmode_udalit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Мод архивирован */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     post_app_opencode_infra_opencode_arhivirovatsessiyu: {
         parameters: {
             query?: never;
@@ -9618,7 +10222,11 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @description Мод агента для хода */
+                    agentModeId?: string | null;
                     answers: Record<string, never>[];
+                    /** @description Переопределение реквизитов перед ходом */
+                    credentialId?: string | null;
                     /** @description Переопределение модели перед ходом */
                     model?: string | null;
                     /** Format: uuid */
@@ -9690,6 +10298,10 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @description Мод агента для хода */
+                    agentModeId?: string | null;
+                    /** @description Переопределение реквизитов перед ходом */
+                    credentialId?: string | null;
                     /** @description Переопределение модели перед ходом */
                     model?: string | null;
                     /** Format: uuid */
@@ -9914,7 +10526,11 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @description Мод агента для хода */
+                    agentModeId?: string | null;
                     answers: Record<string, never>[];
+                    /** @description Переопределение реквизитов перед ходом */
+                    credentialId?: string | null;
                     /** @description Переопределение модели перед ходом */
                     model?: string | null;
                     /** Format: uuid */
@@ -9986,6 +10602,10 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @description Мод агента для хода */
+                    agentModeId?: string | null;
+                    /** @description Переопределение реквизитов перед ходом */
+                    credentialId?: string | null;
                     /** @description Переопределение модели перед ходом */
                     model?: string | null;
                     text: string;

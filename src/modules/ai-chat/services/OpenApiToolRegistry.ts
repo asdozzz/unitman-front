@@ -103,7 +103,9 @@ export const META_SEARCH_TOOL: LlmToolDefinition = {
     type: 'function',
     function: {
         name: 'search_api_endpoints',
-        description: 'Find API endpoints that can perform an operation. Use short business terms.',
+        description: 'Find API endpoints that can perform an operation. '
+            + 'Use 1-3 short business terms (for example "add user to project"). '
+            + 'Do not paste email addresses, UUIDs or full sentences.',
         parameters: {
             type: 'object',
             properties: {
@@ -162,6 +164,100 @@ export function readStringArray(value: unknown): string[] {
     }
 
     return value.filter(isString);
+}
+
+/**
+ * Сколько значимых токенов учитывается в одном поисковом запросе.
+ *
+ * Ограничение защищает Fuse от деградации на длинных фразах: модель иногда
+ * передаёт всё сообщение пользователя целиком, включая email и UUID.
+ */
+export const MAX_SEARCH_TOKENS = 8;
+
+/**
+ * Служебные слова, которые не несут бизнес-смысла в запросе к API.
+ *
+ * Без них «добавь в проект пользователя …» давало бы совпадения по «в» и «и»,
+ * размывая ранжирование. Список намеренно короткий: это фильтр шума, а не
+ * словарь языка.
+ */
+const SEARCH_STOP_WORDS: ReadonlySet<string> = new Set<string>([
+    'и', 'а', 'но', 'или', 'в', 'во', 'на', 'из', 'с', 'со', 'для', 'по', 'к', 'ко',
+    'о', 'об', 'от', 'до', 'за', 'при', 'как', 'что', 'чтобы', 'это', 'же', 'ли', 'бы',
+    'мне', 'нам', 'нужно', 'надо', 'давай', 'давайте', 'пожалуйста', 'можешь', 'можно',
+    'the', 'a', 'an', 'of', 'to', 'for', 'in', 'on', 'with', 'and', 'or', 'please',
+]);
+
+/**
+ * Расширение словоформ для поиска.
+ *
+ * Fuse не лемматизирует: «зарегистрировать» и «регистрация» — разные строки.
+ * Карта переводит частые формы глаголов и существительных в канонический вид,
+ * чтобы запрос модели находил операцию независимо от формулировки. Это только
+ * поисковая подсказка: доступ к операции по-прежнему определяется `x-ai-roles`
+ * и серверной проверкой прав.
+ */
+const SEARCH_TOKEN_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
+    'добавь': ['добавить'], 'добавьте': ['добавить'], 'добавлять': ['добавить'], 'добавление': ['добавить'],
+    'зарегистрировать': ['регистрация', 'аккаунт'], 'зарегистрируй': ['регистрация', 'аккаунт'],
+    'регистрировать': ['регистрация'], 'регистрация': ['аккаунт'],
+    'удали': ['удалить'], 'удалите': ['удалить'], 'удалять': ['удалить'], 'удаление': ['удалить'],
+    'создай': ['создать'], 'создайте': ['создать'], 'создавать': ['создать'], 'создание': ['создать'],
+    'измени': ['изменить'], 'измените': ['изменить'], 'изменять': ['изменить'], 'изменение': ['изменить'],
+    // «Пользователь» одинаково относится и к участнику проекта, и к аккаунту:
+    // без расширения «аккаунт» запрос «добавь пользователей» не находил
+    // `account/register` и модель видела только `project/addUser`.
+    'пользователь': ['пользователя', 'аккаунт'], 'пользователи': ['пользователя', 'аккаунт'],
+    'пользователей': ['пользователя', 'аккаунт'], 'пользователя': ['аккаунт'],
+    'пользователю': ['пользователя', 'аккаунт'], 'юзер': ['пользователя', 'аккаунт'],
+    'юзера': ['пользователя', 'аккаунт'], 'юзеров': ['пользователя', 'аккаунт'],
+    'проект': ['проекта'], 'проекте': ['проекта'], 'проекту': ['проекта'], 'проектов': ['проекта'],
+    'аккаунт': ['аккаунта'], 'аккаунтов': ['аккаунта'], 'учетка': ['аккаунта'], 'учетку': ['аккаунта'],
+    'add': ['добавить'], 'register': ['регистрация'], 'create': ['создать'],
+    'remove': ['удалить'], 'delete': ['удалить'], 'update': ['изменить'],
+    'user': ['пользователя', 'аккаунт'], 'users': ['пользователя', 'аккаунт'],
+    'project': ['проекта'], 'account': ['аккаунта'],
+};
+
+/**
+ * Разбивает запрос модели на значимые токены.
+ *
+ * Email, URL, UUID и чистые числа удаляются до токенизации: они не помогают
+ * найти операцию и только увеличивают расстояние до `summary`/`description`.
+ * Результат детерминирован и ограничен `MAX_SEARCH_TOKENS`.
+ */
+export function tokenizeSearchQuery(query: string): string[] {
+    const cleaned = query
+        .toLowerCase()
+        .replace(/https?:\/\/\S+/gu, ' ')
+        .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/gu, ' ')
+        .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gu, ' ')
+        .replace(/[/\\_]+/gu, ' ');
+
+    const tokens: string[] = [];
+
+    for (const token of cleaned.match(/[\p{L}\p{N}]+/gu) ?? []) {
+        if (token.length < 2 || /^\d+$/u.test(token) || SEARCH_STOP_WORDS.has(token) || tokens.includes(token)) {
+            continue;
+        }
+
+        tokens.push(token);
+
+        if (tokens.length === MAX_SEARCH_TOKENS) {
+            break;
+        }
+    }
+
+    return tokens;
+}
+
+/** Промежуточный результат токенного поиска по одной операции. */
+interface TokenSearchMatch {
+    item: OpenApiToolMeta;
+    /** Лучший score среди всех токенов запроса. */
+    score: number;
+    /** Сколько разных токенов запроса совпало с этой операцией. */
+    matchedTokens: number;
 }
 
 /** Детерминированный 32-битный FNV-1a хеш в виде 8 hex-символов. */
@@ -825,9 +921,12 @@ export class OpenApiToolRegistry {
             this.metaByToolName.set(meta.toolName, meta);
         }
 
-        this.ready = true;
         // Индексы ролей и Fuse строятся только после заполнения карт операций.
+        // `ready` выставляется строго после: если refreshRoles бросит исключение,
+        // повторная initialize() должна заново собрать реестр, а не вернуться
+        // сразу с пустым Fuse (иначе все поиски навсегда дают пустой результат).
         this.refreshRoles();
+        this.ready = true;
     }
 
     /**
@@ -899,7 +998,17 @@ export class OpenApiToolRegistry {
         return tools;
     }
 
-    /** Поиск по доступным операциям (summary / tags / description). */
+    /**
+     * Поиск по доступным операциям (summary / tags / description).
+     *
+     * Запрос модели — обычно фраза целиком («добавь пользователей
+     * asd@asd.ru и test@test.ru»), а не короткий термин. Fuse сравнивает всю
+     * строку, поэтому длинные фразы с email/ID промахивались даже при точном
+     * бизнес-смысле. Разбиваем запрос на значимые токены и ищем по каждому
+     * отдельно, затем ранжируем операции по числу совпавших токенов и лучшему
+     * score. Так «добавь пользователей» находит `project/addUser`, а
+     * «зарегистрировать пользователя» — `account/register`.
+     */
     search(query: string, limit = 5): OpenApiToolSearchResult[] {
         const trimmed = query.trim();
 
@@ -908,9 +1017,49 @@ export class OpenApiToolRegistry {
         }
 
         const normalizedLimit = Math.max(1, Math.floor(limit));
+        const tokens = tokenizeSearchQuery(trimmed);
 
-        return this.fuse.search(trimmed, {limit: normalizedLimit})
-            .map((result) => toSearchResult(result.item));
+        if (tokens.length === 0) {
+            return this.fuse.search(trimmed, {limit: normalizedLimit})
+                .map((result) => toSearchResult(result.item));
+        }
+
+        const matches = new Map<string, TokenSearchMatch>();
+
+        for (const token of tokens) {
+            const perToken = new Map<string, {item: OpenApiToolMeta; score: number}>();
+            const variants = [token, ...(SEARCH_TOKEN_SYNONYMS[token] ?? [])];
+
+            for (const variant of variants) {
+                for (const result of this.fuse.search(variant, {limit: Math.max(normalizedLimit * 4, 20)})) {
+                    const score = result.score ?? 1;
+                    const current = perToken.get(result.item.operationId);
+
+                    if (current === undefined || score < current.score) {
+                        perToken.set(result.item.operationId, {item: result.item, score});
+                    }
+                }
+            }
+
+            for (const [operationId, match] of perToken) {
+                const aggregate = matches.get(operationId);
+
+                if (aggregate === undefined) {
+                    matches.set(operationId, {...match, matchedTokens: 1});
+                } else {
+                    aggregate.matchedTokens += 1;
+                    aggregate.score = Math.min(aggregate.score, match.score);
+                }
+            }
+        }
+
+        return [...matches.values()]
+            .sort((left, right) =>
+                right.matchedTokens - left.matchedTokens
+                || left.score - right.score
+                || left.item.toolName.localeCompare(right.item.toolName))
+            .slice(0, normalizedLimit)
+            .map((match) => toSearchResult(match.item));
     }
 
     /**
@@ -922,6 +1071,31 @@ export class OpenApiToolRegistry {
 
         for (const result of results) {
             this.activate(result.operationId);
+        }
+
+        if (results.length === 0) {
+            const empty: SearchApiEndpointsResult = {
+                ok: true,
+                results,
+                hint: 'No matching API operations. This usually means the capability is not exposed '
+                    + 'to the AI chat. Do not retry with synonyms or single keywords; tell the user '
+                    + 'the action is unavailable and ask them to clarify or choose another action.',
+            };
+
+            // В dev-сборке прикладываем состояние реестра: так по сохранённому
+            // tool-сообщению видно, пуст ли каталог/инициализация, без доступа
+            // к консоли браузера. В production диагностика не попадает в ответ.
+            if (import.meta.env.DEV) {
+                empty.diagnostics = {
+                    registryReady: this.ready,
+                    catalogSize: this.metaByOperationId.size,
+                    visibleTools: this.visibleMetas.length,
+                    userRoles: [...this.userRoles],
+                    tokens: tokenizeSearchQuery(query),
+                };
+            }
+
+            return empty;
         }
 
         return {
@@ -979,6 +1153,18 @@ export class OpenApiToolRegistry {
         }
 
         return meta;
+    }
+
+    /**
+     * Метаданные без учёта ролей.
+     *
+     * Нужно исполнителю, чтобы отличить «такого инструмента нет» от
+     * «инструмент есть, но текущему пользователю он запрещён». Во втором
+     * случае модель и пользователь получают понятное сообщение о правах,
+     * а не generic `unknown_tool`.
+     */
+    resolveToolIgnoringRoles(toolName: string): OpenApiToolMeta | null {
+        return this.metaByToolName.get(toolName) ?? null;
     }
 
     /** LLM-определение по имени инструмента или `operationId`. */

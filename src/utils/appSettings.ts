@@ -16,17 +16,28 @@ export type AppSettings = {
     sidebarCollapsed: boolean;
     /** Включена ли тёмная тема. */
     darkMode: boolean;
+    /** Открыт ли глобальный виджет AI-чата. */
+    aiChatOpen: boolean;
+    /** Идентификатор последней открытой сессии AI-чата. */
+    aiChatSessionId: string | null;
 };
 
 export const defaultAppSettings: AppSettings = {
     leftDrawerOpen: false,
     sidebarCollapsed: false,
     darkMode: false,
+    aiChatOpen: false,
+    aiChatSessionId: null,
 };
 
 /** Приводит произвольное значение из хранилища к boolean. */
 function kakBoolean(znachenie: unknown, poUmolchaniyu: boolean): boolean {
     return typeof znachenie === "boolean" ? znachenie : poUmolchaniyu;
+}
+
+/** Приводит произвольное значение к непустой строке или `null`. */
+function kakStrokuIliNull(znachenie: unknown): string | null {
+    return typeof znachenie === "string" && znachenie !== "" ? znachenie : null;
 }
 
 /**
@@ -48,6 +59,10 @@ export function loadAppSettings(): AppSettings {
             defaultAppSettings.sidebarCollapsed,
         ),
         darkMode: kakBoolean(sohranennie?.darkMode, defaultAppSettings.darkMode),
+        // Состояние виджета AI-чата: по умолчанию закрыт, но если пользователь
+        // оставил его открытым, он восстановится после перезагрузки.
+        aiChatOpen: kakBoolean(sohranennie?.aiChatOpen, defaultAppSettings.aiChatOpen),
+        aiChatSessionId: kakStrokuIliNull(sohranennie?.aiChatSessionId),
     };
 }
 

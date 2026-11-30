@@ -78,6 +78,11 @@ const gruppy = computed<GruppaKlavish[]>(() => [
         title: t("hotkeys.groups.actions"),
         items: [
             {
+                id: "ai-chat",
+                klavishi: ["g", "c"],
+                opisanie: t("hotkeys.items.ai_chat"),
+            },
+            {
                 id: "sidebar",
                 klavishi: ["\\"],
                 opisanie: t("hotkeys.items.toggle_sidebar"),

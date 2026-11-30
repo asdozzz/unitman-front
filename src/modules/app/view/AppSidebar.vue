@@ -42,18 +42,6 @@ const osnovniePunkty = computed<GhSideNavItem[]>(() => [
         to: "/unit/list",
     },
     {
-        id: "ai-assistant",
-        label: t("app.sidebar.items.ai_assistant"),
-        icon: "copilot",
-        to: "/ai/chat",
-    },
-    {
-        id: "ai-sessions",
-        label: t("app.sidebar.items.ai_sessions"),
-        icon: "history",
-        to: "/ai/chat/sessions",
-    },
-    {
         id: "sessions",
         label: t("app.sidebar.items.sessions"),
         icon: "cpu",
@@ -104,6 +92,12 @@ const administrativniePunkty = computed<GhSideNavItem[]>(() => [
         label: t("app.sidebar.items.skills"),
         icon: "book",
         to: "/admin/skills",
+    },
+    {
+        id: "mail",
+        label: t("app.sidebar.items.mail"),
+        icon: "mail",
+        to: "/admin/mail",
     },
 ]);
 

@@ -74,7 +74,9 @@ class ApiClient {
         withCredentials: true,
         headers: {
             "Accept": "application/json",
-            "Pragma": "no-cache",
+            // `Pragma` намеренно не отправляется: он не входит в CORS-safelisted
+            // заголовки и попадает в Access-Control-Request-Headers, из-за чего
+            // preflight отклоняется, если сервер не разрешил его явно.
             // Cookie-эндпоинты требуют этот заголовок (CSRF, cross-site форма
             // не может его выставить). Безвреден для остальных запросов.
             "X-Requested-With": "XMLHttpRequest",
@@ -337,7 +339,10 @@ class ApiClient {
     private headersFor(url: string, data?: unknown): Record<string, string | false> {
         const headers: Record<string, string | false> = {
             "Accept": "application/json",
-            "Pragma": "no-cache",
+            // `Pragma` не отправляем: это не safelisted-заголовок, он попадает
+            // в Access-Control-Request-Headers и без явного разрешения на
+            // сервере ломает preflight (400). Кэш управляется серверными
+            // заголовками Cache-Control.
             "Content-type": data instanceof FormData ? false : "application/json",
         };
 

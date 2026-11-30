@@ -586,6 +586,22 @@ export class ToolExecutor {
         const meta = openApiToolRegistry.resolveTool(toolName);
 
         if (meta === null) {
+            const known = openApiToolRegistry.resolveToolIgnoringRoles(toolName);
+
+            if (known !== null) {
+                const requiredRoles = known.roles.length > 0
+                    ? known.roles.join(', ')
+                    : 'elevated privileges';
+
+                return makeFailure(
+                    'forbidden',
+                    403,
+                    `Access denied: the operation "${known.operationId}" requires ${requiredRoles}, `
+                    + 'and the current user does not have it. Tell the user they lack permission '
+                    + 'for this action. Do not retry.',
+                );
+            }
+
             return makeFailure(
                 'unknown_tool',
                 0,
@@ -675,6 +691,20 @@ export class ToolExecutor {
                 'transport_error',
                 0,
                 raw.error ?? 'The request did not reach the server.',
+            );
+        }
+
+        if (raw.status === 401 || raw.status === 403) {
+            const detail = raw.error === undefined || raw.error === ''
+                ? ''
+                : ` Server response: ${raw.error}`;
+
+            return makeFailure(
+                'forbidden',
+                raw.status,
+                'Access denied: the current user does not have permission to run this operation.'
+                + detail
+                + ' Tell the user they lack permission for this action. Do not retry.',
             );
         }
 

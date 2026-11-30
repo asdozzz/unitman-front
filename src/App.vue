@@ -62,12 +62,14 @@
 
                 <HotkeysDialog v-model="shpargalkaOtkryta" />
             </q-page-container>
+
+            <PlavayushchiyChat v-if="pokazatKarkas" />
         </q-layout>
     </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useQuasar } from "quasar";
 import { useI18n } from "vue-i18n";
@@ -80,6 +82,10 @@ import AppHeader from "@/modules/app/view/AppHeader.vue";
 import AppSidebar from "@/modules/app/view/AppSidebar.vue";
 import HotkeysDialog from "@/modules/app/view/HotkeysDialog.vue";
 import UvedomleniyaOpenCode from "@/modules/opencode/view/UvedomleniyaOpenCode.vue";
+import PlavayushchiyChat from "@/modules/ai-chat/view/components/PlavayushchiyChat.vue";
+import { sbrositEdiniyAiAgentChat } from "@/modules/ai-chat/composables/useEdiniyAiAgentChat";
+import { useStorSessiyAiChata } from "@/modules/ai-chat/store/StorSessiyAiChata";
+import { useStorPaneliAiChata } from "@/modules/ai-chat/store/StorPaneliAiChata";
 import { useAuthStore } from "@/modules/account/store/auth";
 import { useHotkeys } from "@/utils/useHotkeys";
 import { loadAppSettings, saveAppSettings } from "@/utils/appSettings";
@@ -92,6 +98,9 @@ const nastroiki = loadAppSettings();
 
 const authStore = useAuthStore();
 const { isAuth, isAdmin, getLocale } = storeToRefs(authStore);
+
+const storPaneliAiChata = useStorPaneliAiChata();
+const storSessiyAiChata = useStorSessiyAiChata();
 
 const svernutSaidbar = ref<boolean>(nastroiki.sidebarCollapsed);
 const leftDrawerOpen = ref<boolean>(nastroiki.leftDrawerOpen);
@@ -128,6 +137,21 @@ onMounted(() => {
 
 onUnmounted(() => {
     window.removeEventListener("scroll", obrabotatProkrutku);
+});
+
+/**
+ * Выход из аккаунта не должен оставлять другому пользователю чужой диалог:
+ * сбрасываем агент, сессии и состояние виджета. `AppSettings` чистится,
+ * поэтому после повторного входа виджет стартует закрытым.
+ */
+watch(isAuth, (avtorizovan) => {
+    if (avtorizovan) {
+        return;
+    }
+
+    sbrositEdiniyAiAgentChat();
+    storSessiyAiChata.sbrosit();
+    storPaneliAiChata.sbrosit();
 });
 
 /** Сворачивает/разворачивает сайдбар и сохраняет выбор устройства. */
@@ -185,9 +209,15 @@ function obrabotatProkrutku(): void {
     pokazatNaverh.value = prokrutka > 150;
 }
 
+/** Открывает или закрывает глобальный виджет AI-чата. */
+function pereklyuchitChat(): void {
+    storPaneliAiChata.pereklyuchit();
+}
+
 useHotkeys(
     {
         poisk: fokusNaPoisk,
+        otkrytChat: pereklyuchitChat,
         pereytiNaGlavnuyu: () => {
             void router.push("/");
         },
@@ -273,8 +303,9 @@ useHotkeys(
 
 .app-shell__back-to-top {
     position: fixed;
+    /* Выше плавающей кнопки AI-чата, чтобы элементы не перекрывались. */
     right: 24px;
-    bottom: 24px;
+    bottom: 88px;
     z-index: 1000;
 }
 </style>

@@ -41,6 +41,8 @@ function sbrositGlobalnoeOzhidanie(): void {
 export type HotkeyActions = {
     /** `/` — перевести фокус в поиск. */
     poisk: () => void;
+    /** `g c` — открыть или закрыть виджет AI-чата. */
+    otkrytChat: () => void;
     /** `g h` — главная. */
     pereytiNaGlavnuyu: () => void;
     /** `g u` — юниты. */
@@ -81,6 +83,7 @@ const KARTA_POSLEDOVATELNOSTI: Record<string, keyof HotkeyActions> = {
     a: "pereytiKAkkauntam",
     r: "pereytiKRepozitoriyam",
     s: "pereytiKNastroikam",
+    c: "otkrytChat",
 };
 
 /** Селекторы, внутри которых хоткеи не должны перехватываться. */

@@ -8,6 +8,7 @@ import aiChat from '@/modules/ai-chat/routes';
 import notification from '@/modules/notification/routes';
 import skill from '@/modules/skill/routes';
 import agentMode from '@/modules/agent-mode/routes';
+import settings from '@/modules/settings/routes';
 import app from  '@/modules/app/routes';
 import i18n from "@/bootstrap/translator";
 
@@ -23,6 +24,7 @@ const router = createRouter({
         ...notification,
         ...skill,
         ...agentMode,
+        ...settings,
         ...app,
     ]
 })

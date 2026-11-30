@@ -1,6 +1,3084 @@
 {
   "openapi": "3.1.0",
   "paths": {
+    "/api/account/activateByAdmin": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Активировать аккаунт (администратор)",
+        "operationId": "post_app_account_infra_account_activatebyadmin",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "accountId"
+                ],
+                "properties": {
+                  "accountId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/account/blockByAdmin": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Заблокировать аккаунт (администратор)",
+        "operationId": "post_app_account_infra_account_block",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "accountId"
+                ],
+                "properties": {
+                  "accountId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "example": "Нарушение правил"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/account/changeEmailByAdmin": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Изменить email аккаунта (администратор)",
+        "operationId": "post_app_account_infra_account_changeemail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "accountId",
+                  "newEmail"
+                ],
+                "properties": {
+                  "accountId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "newEmail": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "user@example.com"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/account/changeMyLocale": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Изменить свою локаль",
+        "operationId": "post_app_account_infra_account_changemylocale",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "locale"
+                ],
+                "properties": {
+                  "locale": {
+                    "type": "string",
+                    "example": "ru"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/account/changeMyNickname": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Изменить свой никнейм",
+        "operationId": "post_app_account_infra_account_changemynickname",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "newNickname"
+                ],
+                "properties": {
+                  "newNickname": {
+                    "type": "string",
+                    "example": "nickname"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/account/changeNicknameByAdmin": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Изменить никнейм аккаунта (администратор)",
+        "operationId": "post_app_account_infra_account_changenicknamebyadmin",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "accountId",
+                  "newNickname"
+                ],
+                "properties": {
+                  "accountId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "newNickname": {
+                    "type": "string",
+                    "example": "nickname"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/account/changeRoleByAdmin": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Изменить роль аккаунта (администратор)",
+        "operationId": "post_app_account_infra_account_changerolebyadmin",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "accountId",
+                  "newRole"
+                ],
+                "properties": {
+                  "accountId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "newRole": {
+                    "type": "string",
+                    "example": "ROLE_USER"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/account/poluchitNastroikiPolzovatelya": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Настройки текущего пользователя",
+        "operationId": "get_app_account_infra_account_poluchitnastroikipolzovatelya",
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/account/poluchitVsehPolzovatelei": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Список всех пользователей",
+        "operationId": "get_app_account_infra_account_poluchitvsehpolzovatelei",
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/account/poluchitVsehPolzovateleiDlyAdministrorovaniya": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Список всех пользователей для администрирования",
+        "operationId": "post_app_account_infra_account_poluchitvsehpolzovateleidlyadministrorovaniya",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "query": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "default": null
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/account/register": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Регистрация аккаунта",
+        "description": "Создаёт аккаунт администратором и отправляет временный пароль на email. Обязательные поля: email, roles (строка, например ROLE_USER) и locale (например ru). Если пользователь не указал роль или локаль — уточните их перед вызовом.",
+        "operationId": "post_app_account_infra_account_register",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Пароль не передаётся: система генерирует его и отправляет на email",
+                "required": [
+                  "email",
+                  "roles",
+                  "locale"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "user@example.com"
+                  },
+                  "roles": {
+                    "description": "В коде объявлено строкой, а не массивом",
+                    "type": "string",
+                    "example": "ROLE_USER"
+                  },
+                  "locale": {
+                    "type": "string",
+                    "example": "ru"
+                  },
+                  "nickname": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "example": "nickname"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/account/unblockByAdmin": {
+      "post": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Разблокировать аккаунт (администратор)",
+        "operationId": "post_app_account_infra_account_unblock",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "accountId"
+                ],
+                "properties": {
+                  "accountId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "example": "Апелляция удовлетворена"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/mediateka/file/{id}": {
+      "get": {
+        "tags": [
+          "Mediateka"
+        ],
+        "summary": "Получить информацию о файле и ссылку на скачивание",
+        "operationId": "get_app_mediateka_infra_mediateka_fileinfo",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Идентификатор файла (UUID)",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/mediateka/file/{id}/udalit": {
+      "delete": {
+        "tags": [
+          "Mediateka"
+        ],
+        "summary": "Удалить файл",
+        "description": "Удаляет метаданные файла и объект в MinIO. При ошибке тело всё равно приходит с HTTP 200 в виде ErrorEnvelope.",
+        "operationId": "delete_app_mediateka_infra_mediateka_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Идентификатор файла (UUID)",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/mediateka/finalize": {
+      "post": {
+        "tags": [
+          "Mediateka"
+        ],
+        "summary": "Завершить прямую загрузку zip-архива",
+        "description": "Проверяет подпись и срок uploadToken, делает HEAD объекта в MinIO и требует, чтобы его фактический размер совпал с заявленным при presign. При успехе сохраняет файл в реестре и возвращает его в том же формате, что и /upload.",
+        "operationId": "post_app_mediateka_infra_mediateka_finalize",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "uploadToken"
+                ],
+                "properties": {
+                  "uploadToken": {
+                    "description": "Токен, полученный от /api/mediateka/presign",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/mediateka/presign": {
+      "post": {
+        "tags": [
+          "Mediateka"
+        ],
+        "summary": "Подготовить прямую загрузку zip-архива в MinIO",
+        "description": "Проверяет те же правила, что и /upload, но не принимает тело файла: возвращает presigned PUT URL, набор заголовков и подписанный uploadToken. Файл загружается клиентом напрямую в MinIO, после чего вызывается /finalize. unitId и projectId взаимоисключающие; без обоих создаётся черновик. contentType должен быть application/zip (пустое значение трактуется как application/zip). Размер size — точный размер файла в байтах, не больше MEDIATEKA_MAX_FILE_SIZE.",
+        "operationId": "post_app_mediateka_infra_mediateka_presign",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "name",
+                  "size"
+                ],
+                "properties": {
+                  "unitId": {
+                    "description": "Идентификатор юнита; не передаётся одновременно с projectId",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid"
+                  },
+                  "projectId": {
+                    "description": "Идентификатор проекта для архива каталога типов томов; не передаётся одновременно с unitId",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "description": "Отображаемое имя файла; нормализуется по правилам docker-тома",
+                    "type": "string",
+                    "maxLength": 255,
+                    "example": "dump-bd.zip"
+                  },
+                  "size": {
+                    "description": "Точный размер файла в байтах",
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 1
+                  },
+                  "contentType": {
+                    "description": "MIME-тип файла; допускается только application/zip",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "example": "application/zip"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/mediateka/prikrepit": {
+      "post": {
+        "tags": [
+          "Mediateka"
+        ],
+        "summary": "Прикрепить ранее загруженные файлы к юниту",
+        "description": "Привязывает черновики (файлы, загруженные без unitId) к юниту. Файл, уже привязанный к другому юниту, принять нельзя. Объект в MinIO не копируется — меняется только запись в реестре.",
+        "operationId": "post_app_mediateka_infra_mediateka_prikrepit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "unitId",
+                  "fileIds"
+                ],
+                "properties": {
+                  "unitId": {
+                    "description": "Идентификатор юнита",
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "fileIds": {
+                    "description": "Идентификаторы файлов",
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/mediateka/unit/{unitId}": {
+      "get": {
+        "tags": [
+          "Mediateka"
+        ],
+        "summary": "Список файлов юнита",
+        "operationId": "get_app_mediateka_infra_mediateka_unitfiles",
+        "parameters": [
+          {
+            "name": "unitId",
+            "in": "path",
+            "description": "Идентификатор юнита (UUID)",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/mediateka/upload": {
+      "post": {
+        "tags": [
+          "Mediateka"
+        ],
+        "summary": "Загрузить zip-архив",
+        "description": "Принимает multipart/form-data. Допускаются только zip-архивы размером не более MEDIATEKA_MAX_FILE_SIZE (по умолчанию 200 МБ). Владелец файла ровно один: unitId — файл юнита, projectId — архив каталога типов томов проекта (общий, к юниту не привязывается). Без обоих полей файл сохраняется как черновик (unitId = null, projectId = null) и привязывается к юниту отдельным запросом /api/mediateka/prikrepit либо при создании юнита. Одновременная передача unitId и projectId — ошибка. Поле name необязательно: при отсутствии берётся имя загруженного файла. Имя всегда нормализуется: латиница в нижнем регистре, только символы a-z, 0-9, _, ., -, так как оно используется как имя docker-тома; кириллица транслитерируется, недопустимые символы заменяются на дефис, расширение .zip добавляется при отсутствии.",
+        "operationId": "post_app_mediateka_infra_mediateka_upload",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "unitId": {
+                    "description": "Идентификатор юнита; не передаётся при загрузке черновика или проектного архива",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid"
+                  },
+                  "projectId": {
+                    "description": "Идентификатор проекта для архива каталога типов томов; не передаётся одновременно с unitId",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "description": "Отображаемое имя файла; по умолчанию — имя загруженного файла. Приводится к правилам docker-тома: латиница в нижнем регистре, разрешены только a-z, 0-9, _, ., -, кириллица транслитерируется, расширение .zip добавляется при отсутствии",
+                    "type": "string",
+                    "maxLength": 255,
+                    "example": "dump-bd.zip"
+                  },
+                  "file": {
+                    "description": "zip-архив (проверяется по сигнатуре)",
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/mediateka/workspace/presign": {
+      "post": {
+        "tags": [
+          "Mediateka"
+        ],
+        "summary": "Подготовить прямую загрузку файла workspace в MinIO",
+        "operationId": "post_app_mediateka_infra_mediateka_workspacepresign",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "name",
+                  "size"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "size": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 1
+                  },
+                  "contentType": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/mediateka/workspace/upload": {
+      "post": {
+        "tags": [
+          "Mediateka"
+        ],
+        "summary": "Загрузить файл workspace (черновик)",
+        "description": "Принимает multipart/form-data с одним файлом. Разрешены только изображения и текстовые файлы по allowlist MEDIATEKA_WORKSPACE_ALLOWED_EXT. Исполняемые и активные типы запрещены всегда. Файл сохраняется как черновик и привязывается к workspace через OpenCode.",
+        "operationId": "post_app_mediateka_infra_mediateka_workspaceupload",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 255
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/notifications": {
+      "get": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "Уведомления текущего пользователя",
+        "operationId": "get_app_notification_infra_notification_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "onlyActionable",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/notifications/preferences": {
+      "get": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "Настройки типов уведомлений текущего пользователя",
+        "operationId": "get_app_notification_infra_notification_preferences",
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/notifications/preferences/{type}": {
+      "put": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "Изменить настройку типа уведомлений",
+        "operationId": "put_app_notification_infra_notification_updatepreference",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/notifications/push/public-key": {
+      "get": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "VAPID public key для подписки на Web Push",
+        "operationId": "get_app_notification_infra_notification_pushpublickey",
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/notifications/push/subscribe": {
+      "post": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "Сохранить подписку браузера на Web Push",
+        "operationId": "post_app_notification_infra_notification_subscribe",
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/notifications/push/unsubscribe": {
+      "post": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "Удалить подписку браузера на Web Push",
+        "operationId": "post_app_notification_infra_notification_unsubscribe",
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/notifications/read-all": {
+      "post": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "Отметить все уведомления прочитанными",
+        "operationId": "post_app_notification_infra_notification_readall",
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/notifications/unread-count": {
+      "get": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "Число непрочитанных уведомлений текущего пользователя",
+        "operationId": "get_app_notification_infra_notification_unreadcount",
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/notifications/{id}/read": {
+      "post": {
+        "tags": [
+          "Notification"
+        ],
+        "summary": "Отметить уведомление прочитанным",
+        "operationId": "post_app_notification_infra_notification_read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/agent-modes/izmenit": {
+      "post": {
+        "tags": [
+          "AgentMode"
+        ],
+        "summary": "Изменить мод агента",
+        "operationId": "post_app_opencode_infra_agentmode_izmenit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/agent-modes/nastroit": {
+      "post": {
+        "tags": [
+          "AgentMode"
+        ],
+        "summary": "Настроить мод для текущего пользователя",
+        "operationId": "post_app_opencode_infra_agentmode_nastroit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/agent-modes/poUmolchaniyu": {
+      "post": {
+        "tags": [
+          "AgentMode"
+        ],
+        "summary": "Назначить дефолтный мод для типа чата",
+        "operationId": "post_app_opencode_infra_agentmode_poumolchaniyu",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/agent-modes/read": {
+      "post": {
+        "tags": [
+          "AgentMode"
+        ],
+        "summary": "Полный мод агента",
+        "operationId": "post_app_opencode_infra_agentmode_read",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/agent-modes/sozdat": {
+      "post": {
+        "tags": [
+          "AgentMode"
+        ],
+        "summary": "Создать мод агента",
+        "operationId": "post_app_opencode_infra_agentmode_sozdat",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/agent-modes/spisok": {
+      "get": {
+        "tags": [
+          "AgentMode"
+        ],
+        "summary": "Доступные моды агентов и настройки текущего пользователя",
+        "operationId": "get_app_opencode_infra_agentmode_spisok",
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/agent-modes/udalit": {
+      "post": {
+        "tags": [
+          "AgentMode"
+        ],
+        "summary": "Архивировать мод агента",
+        "operationId": "post_app_opencode_infra_agentmode_udalit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/arhivirovatSessiyu": {
+      "post": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "Архивировать сессию: остаётся в списке, новые ходы запрещены",
+        "operationId": "post_app_opencode_infra_opencode_arhivirovatsessiyu",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Архивация сессии: ходы и история сохраняются, сессия остаётся в списке с флагом `archived`, новые ходы запрещены",
+                "required": [
+                  "sessionId"
+                ],
+                "properties": {
+                  "sessionId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/fajl/ssylka": {
+      "post": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "Получить подписанную ссылку на файл-артефакт хода",
+        "operationId": "post_app_opencode_infra_opencodefile_ssylka",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "turnId",
+                  "fileId"
+                ],
+                "properties": {
+                  "turnId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "fileId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/fajl/tekst": {
+      "post": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "Получить текст файла-артефакта хода для preview",
+        "operationId": "post_app_opencode_infra_opencodefile_tekst",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "turnId",
+                  "fileId"
+                ],
+                "properties": {
+                  "turnId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "fileId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/istoriyaSessii": {
+      "post": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "История ходов сессии",
+        "operationId": "post_app_opencode_infra_opencode_istoriyasessii",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "sessionId"
+                ],
+                "properties": {
+                  "sessionId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/otmetitUvedomleniyaProchitannimi": {
+      "post": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "Захватить уведомления и пометить их прочитанными",
+        "description": "Возвращает только идентификаторы, которые именно этот запрос перевёл из непрочитанных в прочитанные: чужие, уже прочитанные и повторяющиеся идентификаторы отсутствуют.",
+        "operationId": "post_app_opencode_infra_opencode_otmetituvedomleniyaprochitannimi",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "ids"
+                ],
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "uniqueItems": true
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/otvetit": {
+      "post": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "Ответить на вопрос OpenCode и запустить новый ход",
+        "operationId": "post_app_opencode_infra_opencode_otvetit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Ответ на вопросы предыдущего хода; запускает новый ход",
+                "required": [
+                  "turnId",
+                  "answers"
+                ],
+                "properties": {
+                  "turnId": {
+                    "description": "Ход в статусе AWAITING_INPUT",
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "answers": {
+                    "description": "Ответы по каждому вопросу хода",
+                    "type": "array",
+                    "items": {
+                      "description": "Ответ на один вопрос: выбранный вариант и/или свободный текст",
+                      "required": [
+                        "questionId"
+                      ],
+                      "properties": {
+                        "questionId": {
+                          "description": "Id вопроса из result.Questions предыдущего хода",
+                          "type": "string"
+                        },
+                        "optionId": {
+                          "description": "Id выбранного варианта; обязателен, если вопрос не допускает свободный текст",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "text": {
+                          "description": "Свободный текстовый ответ; допустим только при AllowFreeText",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "minItems": 1
+                  },
+                  "model": {
+                    "description": "Переопределение модели для нового хода; приоритет: запрос → модель сессии → дефолт реквизитов",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 128,
+                    "example": "gpt-4o-mini"
+                  },
+                  "credentialId": {
+                    "description": "Реквизиты OpenCode для нового хода; при отсутствии берутся личные реквизиты участника (иначе — `opencode.session.credential_required`)",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "example": "7d4b1c2a-3f5e-4a6b-8c9d-0e1f2a3b4c5d"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/poluchitProgressHoda": {
+      "post": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "Снапшот шагов выполнения хода",
+        "operationId": "post_app_opencode_infra_opencode_poluchitprogresshoda",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "turnId"
+                ],
+                "properties": {
+                  "turnId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/poluchitResultatHoda": {
+      "post": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "Опросить результат хода",
+        "operationId": "post_app_opencode_infra_opencode_poluchitresultathoda",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "turnId"
+                ],
+                "properties": {
+                  "turnId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/privezatKUnitu": {
+      "post": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "Привязать свободную сессию к юниту",
+        "operationId": "post_app_opencode_infra_opencode_privezatkunitu",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Привязка сессии к существующим юнитам (дополняет уже привязанные): после привязки ходы выполняются в директории первого юнита, остальные юниты становятся дополнительными корнями workspace. В сессии может быть только один юнит на проект",
+                "required": [
+                  "sessionId",
+                  "unitIds"
+                ],
+                "properties": {
+                  "sessionId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "unitIds": {
+                    "description": "Юниты пользователя: должны существовать и быть доступны по проекту. Уже привязанные к сессии юниты повторно не добавляются (привязка идемпотентна). Если проект юнита уже представлен в сессии, запрос отклоняется с `opencode.session.unit_project_conflict` и состав сессии не меняется",
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "maxItems": 10,
+                    "minItems": 1,
+                    "uniqueItems": true
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/prompt": {
+      "post": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "Отправить промпт и запустить ход",
+        "operationId": "post_app_opencode_infra_opencode_prompt",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Промпт пользователя, запускающий новый ход",
+                "required": [
+                  "sessionId",
+                  "text"
+                ],
+                "properties": {
+                  "sessionId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "text": {
+                    "description": "Текст промпта в открытом виде",
+                    "type": "string",
+                    "minLength": 1,
+                    "example": "Добавь ретраи в клиент оплаты"
+                  },
+                  "model": {
+                    "description": "Переопределение модели перед ходом; приоритет: запрос → модель сессии → дефолт реквизитов",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 128,
+                    "example": "gpt-4o-mini"
+                  },
+                  "credentialId": {
+                    "description": "Реквизиты OpenCode для хода; при отсутствии берутся личные реквизиты участника (иначе — `opencode.session.credential_required`)",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "example": "7d4b1c2a-3f5e-4a6b-8c9d-0e1f2a3b4c5d"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/sostoyanieSessii": {
+      "post": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "Состояние сессии: причина блокировки ходов",
+        "operationId": "post_app_opencode_infra_opencode_sostoyaniesessii",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Запрос состояния сессии: причина блокировки ходов",
+                "required": [
+                  "sessionId"
+                ],
+                "properties": {
+                  "sessionId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/sozdatSessiyu": {
+      "post": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "Создать сессию OpenCode, при необходимости сразу с юнитом",
+        "operationId": "post_app_opencode_infra_opencode_sozdatsessiyu",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Создание сессии OpenCode под выбранные реквизиты; сессию можно сразу привязать к существующим юнитам (`unitIds`) либо создать один новый юнит вместе с ней (`unit`)",
+                "required": [
+                  "credentialId"
+                ],
+                "properties": {
+                  "credentialId": {
+                    "description": "Идентификатор реквизитов из /api/account/opencode (обязателен: ключ выбирает пользователь)",
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "title": {
+                    "description": "Необязательный заголовок сессии; при пустом значении подставляется по первому промпту",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 255,
+                    "example": "Рефакторинг модуля биллинга"
+                  },
+                  "unitIds": {
+                    "description": "Существующие юниты пользователя: сессия сразу привязывается к ним. Порядок сохраняется, первый юнит — рабочий каталог хода (cwd), остальные передаются раннеру как дополнительные корни workspace. Не более одного юнита на проект: вторая привязка юнита того же проекта даёт `opencode.session.unit_project_conflict`. Нельзя указывать одновременно с `unit`",
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "maxItems": 10,
+                    "uniqueItems": true
+                  },
+                  "model": {
+                    "description": "Модель из набора реквизитов; пустое значение — дефолтная модель реквизитов. Недопустимая модель даёт `account.opencode_credential.model_not_available`",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 128,
+                    "example": "gpt-4o"
+                  },
+                  "unit": {
+                    "description": "Параметры нового юнита: он создаётся от имени владельца сессии по логике процессов Unitman. Нельзя указывать одновременно с `unitIds`",
+                    "allOf": [
+                      {
+                        "description": "Параметры юнита, создаваемого вместе с сессией (ParametriSozdaniyaUnita). Отличается от `SozdatUnit` именем поля переменных: `peremenie` вместо `znacheniePeremenoi`",
+                        "required": [
+                          "projectId",
+                          "unitName",
+                          "branch"
+                        ],
+                        "properties": {
+                          "projectId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "unitName": {
+                            "type": "string",
+                            "example": "feature-123"
+                          },
+                          "branch": {
+                            "type": "string",
+                            "example": "feature/123"
+                          },
+                          "memoryLimit": {
+                            "type": "integer",
+                            "example": 0
+                          },
+                          "peremenie": {
+                            "description": "Переменные конфига юнита",
+                            "type": "array",
+                            "items": {
+                              "required": [
+                                "id",
+                                "value",
+                                "type"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "example": "string"
+                                },
+                                "targetUnitId": {
+                                  "description": "Идентификатор юнита, выбранного пользователем через хелпер переменной. Для переменных без хелпера игнорируется; `null` — хелпер не использовался",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "type": "object"
+                            }
+                          },
+                          "volumes": {
+                            "description": "Тома юнита. Значения `dir` и `name` берутся из ответа `poluchitKonfigIzHranilisha`, `fileId` — идентификатор файла из медиатеки (может отсутствовать)",
+                            "type": "array",
+                            "items": {
+                              "required": [
+                                "dir",
+                                "name"
+                              ],
+                              "properties": {
+                                "dir": {
+                                  "type": "string",
+                                  "example": "/var/www/uploads"
+                                },
+                                "name": {
+                                  "type": "string",
+                                  "example": "uploads"
+                                },
+                                "fileId": {
+                                  "description": "Идентификатор файла из медиатеки: либо черновик, загруженный пользователем, либо архив каталога проекта, привязанный к типу тома с `code` = `dir`. Арбитражные файлы проекта отклоняются. Если не передан — том описывает каталог без файла",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "format": "uuid"
+                                }
+                              },
+                              "type": "object"
+                            }
+                          }
+                        },
+                        "type": "object"
+                      }
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/spisokSessiy": {
+      "get": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "Список сессий текущего пользователя",
+        "operationId": "get_app_opencode_infra_opencode_spisoksessiy",
+        "parameters": [
+          {
+            "name": "onlyActive",
+            "in": "query",
+            "description": "Только неархивные сессии (по умолчанию показываются все)",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Подстрока названия сессии (поиск через LIKE)",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Тип сессии: unit или workspace (по умолчанию — все)",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "unit",
+                "workspace"
+              ]
+            }
+          }
+        ],
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/udalitSessiyu": {
+      "post": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "Устаревший алиас архивации сессии",
+        "description": "Полное удаление сессии заменено архивацией; тело и ответ совпадают с `arhivirovatSessiyu`.",
+        "operationId": "post_app_opencode_infra_opencode_udalitsessiyu",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Устаревший алиас архивации сессии: ходы и история сохраняются, сессия остаётся в списке с флагом `archived`",
+                "required": [
+                  "sessionId"
+                ],
+                "properties": {
+                  "sessionId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object",
+                "deprecated": true
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/unit-session/arhivirovat": {
+      "post": {
+        "tags": [
+          "UnitSession"
+        ],
+        "summary": "Архивировать unit-сессию",
+        "operationId": "post_app_opencode_infra_unitsession_arhivirovat",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/unit-session/istoriya": {
+      "post": {
+        "tags": [
+          "UnitSession"
+        ],
+        "summary": "История ходов unit-сессии",
+        "operationId": "post_app_opencode_infra_unitsession_istoriya",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/unit-session/otvetit": {
+      "post": {
+        "tags": [
+          "UnitSession"
+        ],
+        "summary": "Ответить на вопросы предыдущего хода",
+        "operationId": "post_app_opencode_infra_unitsession_otvetit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "turnId",
+                  "answers"
+                ],
+                "properties": {
+                  "turnId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "answers": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "model": {
+                    "description": "Переопределение модели перед ходом",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "credentialId": {
+                    "description": "Переопределение реквизитов перед ходом",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "agentModeId": {
+                    "description": "Мод агента для хода",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/unit-session/poluchitProgressHoda": {
+      "post": {
+        "tags": [
+          "UnitSession"
+        ],
+        "summary": "Снапшот прогресса хода unit-сессии",
+        "operationId": "post_app_opencode_infra_unitsession_poluchitprogresshoda",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/unit-session/poluchitResultatHoda": {
+      "post": {
+        "tags": [
+          "UnitSession"
+        ],
+        "summary": "Результат хода unit-сессии",
+        "operationId": "post_app_opencode_infra_unitsession_poluchitresultathoda",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/unit-session/prompt": {
+      "post": {
+        "tags": [
+          "UnitSession"
+        ],
+        "summary": "Запустить ход unit-сессии",
+        "operationId": "post_app_opencode_infra_unitsession_prompt",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "sessionId",
+                  "text"
+                ],
+                "properties": {
+                  "sessionId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "model": {
+                    "description": "Переопределение модели перед ходом",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "credentialId": {
+                    "description": "Переопределение реквизитов перед ходом",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "agentModeId": {
+                    "description": "Мод агента для хода",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/unit-session/sessiyaPoUnitu": {
+      "post": {
+        "tags": [
+          "UnitSession"
+        ],
+        "summary": "Активная unit-сессия юнита",
+        "operationId": "post_app_opencode_infra_unitsession_sessiyapounitu",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/unit-session/sostoyanie": {
+      "post": {
+        "tags": [
+          "UnitSession"
+        ],
+        "summary": "Состояние unit-сессии",
+        "operationId": "post_app_opencode_infra_unitsession_sostoyanie",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/unit-session/sozdat": {
+      "post": {
+        "tags": [
+          "UnitSession"
+        ],
+        "summary": "Создать unit-сессию для одного юнита",
+        "operationId": "post_app_opencode_infra_unitsession_sozdat",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "credentialId",
+                  "unitId"
+                ],
+                "properties": {
+                  "credentialId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "unitId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "title": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "model": {
+                    "description": "Модель из набора реквизитов; по умолчанию — дефолтная",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/unit-session/spisok": {
+      "get": {
+        "tags": [
+          "UnitSession"
+        ],
+        "summary": "Список unit-сессий текущего пользователя",
+        "operationId": "get_app_opencode_infra_unitsession_spisok",
+        "parameters": [
+          {
+            "name": "onlyActive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/uvedomleniya": {
+      "get": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "Непрочитанные уведомления OpenCode и имя канала",
+        "operationId": "get_app_opencode_infra_opencode_uvedomleniya",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Максимум уведомлений: 1..100, по умолчанию 50",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1
+            }
+          }
+        ],
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/workspace-session/istoriya": {
+      "post": {
+        "tags": [
+          "Workspace"
+        ],
+        "summary": "История ходов workspace",
+        "operationId": "post_app_opencode_infra_workspacesession_istoriya",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/workspace-session/otvetit": {
+      "post": {
+        "tags": [
+          "Workspace"
+        ],
+        "summary": "Ответить на вопросы хода workspace",
+        "operationId": "post_app_opencode_infra_workspacesession_otvetit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "turnId",
+                  "answers"
+                ],
+                "properties": {
+                  "turnId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "answers": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "model": {
+                    "description": "Переопределение модели перед ходом",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "credentialId": {
+                    "description": "Переопределение реквизитов перед ходом",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "agentModeId": {
+                    "description": "Мод агента для хода",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/workspace-session/poluchitProgressHoda": {
+      "post": {
+        "tags": [
+          "Workspace"
+        ],
+        "summary": "Снапшот прогресса хода workspace",
+        "operationId": "post_app_opencode_infra_workspacesession_poluchitprogresshoda",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/workspace-session/poluchitResultatHoda": {
+      "post": {
+        "tags": [
+          "Workspace"
+        ],
+        "summary": "Результат хода workspace",
+        "operationId": "post_app_opencode_infra_workspacesession_poluchitresultathoda",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/workspace-session/prompt": {
+      "post": {
+        "tags": [
+          "Workspace"
+        ],
+        "summary": "Запустить ход workspace",
+        "operationId": "post_app_opencode_infra_workspacesession_prompt",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "workspaceId",
+                  "text"
+                ],
+                "properties": {
+                  "workspaceId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "model": {
+                    "description": "Переопределение модели перед ходом",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "credentialId": {
+                    "description": "Переопределение реквизитов перед ходом",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "agentModeId": {
+                    "description": "Мод агента для хода",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/workspace-session/sostoyanie": {
+      "post": {
+        "tags": [
+          "Workspace"
+        ],
+        "summary": "Состояние чата workspace",
+        "operationId": "post_app_opencode_infra_workspacesession_sostoyanie",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/workspace/arhivirovat": {
+      "post": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "Архивировать workspace (при незакоммиченных изменениях требует force)",
+        "operationId": "post_app_opencode_infra_workspace_arhivirovat",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "workspaceId"
+                ],
+                "properties": {
+                  "workspaceId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "force": {
+                    "description": "Пропустить проверку незакоммиченных изменений",
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/workspace/dobavitProekt": {
+      "post": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "Добавить проект в работающий workspace",
+        "operationId": "post_app_opencode_infra_workspace_dobavitproekt",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Добавление проектов в работающий workspace; локальные ветки создаются клиентом до запроса",
+                "required": [
+                  "workspaceId",
+                  "projects"
+                ],
+                "properties": {
+                  "workspaceId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "projects": {
+                    "type": "array",
+                    "items": {
+                      "required": [
+                        "projectId",
+                        "branch"
+                      ],
+                      "properties": {
+                        "projectId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "branch": {
+                          "type": "string",
+                          "maxLength": 256,
+                          "example": "feature/added"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "maxItems": 20,
+                    "minItems": 1
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/workspace/fayly/prikrepit": {
+      "post": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "Прикрепить файлы к работающему workspace",
+        "operationId": "post_app_opencode_infra_workspace_prikrepitfayly",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Прикрепление загруженных черновиков файлов к работающему workspace",
+                "required": [
+                  "workspaceId",
+                  "fileIds"
+                ],
+                "properties": {
+                  "workspaceId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "fileIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "minItems": 1
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/workspace/fayly/udalit": {
+      "post": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "Удалить файл workspace",
+        "operationId": "post_app_opencode_infra_workspace_udalitfayl",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Удаление файла из работающего workspace",
+                "required": [
+                  "workspaceId",
+                  "fileId"
+                ],
+                "properties": {
+                  "workspaceId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "fileId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/workspace/sostoyanie": {
+      "post": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "Состояние workspace: причина блокировки ходов и последний ход",
+        "operationId": "post_app_opencode_infra_workspace_sostoyanie",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "workspaceId"
+                ],
+                "properties": {
+                  "workspaceId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/workspace/sozdat": {
+      "post": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "Создать workspace-сессию",
+        "operationId": "post_app_opencode_infra_workspace_sozdat",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Создание workspace-сессии: имя, ветка, проекты и первый промпт",
+                "required": [
+                  "name",
+                  "branch",
+                  "projectIds",
+                  "prompt",
+                  "credentialId"
+                ],
+                "properties": {
+                  "name": {
+                    "description": "Название workspace, уникальное в рамках аккаунта",
+                    "type": "string",
+                    "maxLength": 256,
+                    "example": "payments-refactor"
+                  },
+                  "branch": {
+                    "type": "string",
+                    "maxLength": 256,
+                    "example": "feature/payments"
+                  },
+                  "projectIds": {
+                    "description": "Доступные пользователю проекты в нужном порядке; дубликат даёт `opencode.workspace.project_conflict`, недоступный проект — `opencode.workspace.project_not_found`",
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "maxItems": 20,
+                    "minItems": 1,
+                    "uniqueItems": true
+                  },
+                  "projectBranches": {
+                    "description": "Необязательные переопределения ветки для отдельных проектов. Проект должен входить в `projectIds` (иначе `opencode.workspace.project_not_found`), дубликат проекта — `opencode.workspace.project_conflict`, пустая или слишком длинная ветка — `opencode.workspace.branch_required` / `opencode.workspace.branch_too_long`, защищённая ветка — `opencode.workspace.branch_protected` (в тексте ошибки имя проекта)",
+                    "type": "array",
+                    "items": {
+                      "required": [
+                        "projectId",
+                        "branch"
+                      ],
+                      "properties": {
+                        "projectId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "branch": {
+                          "type": "string",
+                          "maxLength": 256,
+                          "example": "hotfix/payments"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "prompt": {
+                    "description": "Первый промпт; запускается автоматически после успешного старта контейнера",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "credentialId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "model": {
+                    "description": "Модель из набора реквизитов; пустое значение — дефолтная модель реквизитов",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 128,
+                    "example": "gpt-4o"
+                  },
+                  "fileIds": {
+                    "description": "Черновики файлов workspace, загруженные текущим пользователем; привязываются до запуска контейнера",
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/workspace/sozdatUniti": {
+      "post": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "Создать юниты для проектов workspace",
+        "description": "Создаёт по одному юниту на каждый проект workspace и автоматически связывает хелперы, указывающие на проекты этого workspace. Юниты запускаются штатным конвейером.",
+        "operationId": "post_app_opencode_infra_workspace_sozdatuniti",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Создание юнитов для всех проектов workspace",
+                "required": [
+                  "workspaceId"
+                ],
+                "properties": {
+                  "workspaceId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/workspace/spisok": {
+      "get": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "Список workspace-сессий текущего пользователя",
+        "operationId": "get_app_opencode_infra_workspace_spisok",
+        "parameters": [
+          {
+            "name": "onlyActive",
+            "in": "query",
+            "description": "Только неархивные workspace (по умолчанию показываются все)",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Подстрока названия workspace (поиск через LIKE)",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/workspace/ssylkaPoPortu": {
+      "post": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "Ссылка на произвольный порт workspace-контейнера",
+        "operationId": "post_app_opencode_infra_workspace_ssylkapoportu",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Ссылка на произвольный порт workspace-контейнера. Владелец проверяется по текущему аккаунту, статус workspace должен быть RUNNING",
+                "required": [
+                  "workspaceId",
+                  "port"
+                ],
+                "properties": {
+                  "workspaceId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "port": {
+                    "description": "Порт внутри workspace-контейнера; вне 1–65535 — `opencode.workspace.invalid_port`",
+                    "type": "integer",
+                    "maximum": 65535,
+                    "minimum": 1,
+                    "example": 47000
+                  },
+                  "suffix": {
+                    "description": "Путь, который дописывается к базовой ссылке; ведущий `/` нормализуется",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "example": "/api/v1"
+                  },
+                  "type": {
+                    "description": "Протокол ссылки: `http` (по умолчанию), `ws`, `wss` — через публичный адрес раннера; остальные — напрямую на контейнер",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "default": "http",
+                    "example": "http"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/workspace/uchastniki/dobavit": {
+      "post": {
+        "tags": [
+          "Workspace"
+        ],
+        "summary": "Пригласить участника в workspace",
+        "operationId": "post_app_opencode_infra_workspaceparticipant_dobavit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "workspaceId",
+                  "accountId",
+                  "role"
+                ],
+                "properties": {
+                  "workspaceId": {
+                    "type": "string"
+                  },
+                  "accountId": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "writer",
+                      "viewer"
+                    ]
+                  },
+                  "credentialId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "model": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/workspace/uchastniki/izmenit": {
+      "post": {
+        "tags": [
+          "Workspace"
+        ],
+        "summary": "Изменить роль или реквизиты участника",
+        "operationId": "post_app_opencode_infra_workspaceparticipant_izmenit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "workspaceId",
+                  "accountId",
+                  "role"
+                ],
+                "properties": {
+                  "workspaceId": {
+                    "type": "string"
+                  },
+                  "accountId": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "writer",
+                      "viewer"
+                    ]
+                  },
+                  "credentialId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "model": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/workspace/uchastniki/spisok": {
+      "post": {
+        "tags": [
+          "Workspace"
+        ],
+        "summary": "Список участников workspace",
+        "operationId": "post_app_opencode_infra_workspaceparticipant_spisok",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "workspaceId"
+                ],
+                "properties": {
+                  "workspaceId": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/workspace/uchastniki/udalit": {
+      "post": {
+        "tags": [
+          "Workspace"
+        ],
+        "summary": "Удалить участника из workspace",
+        "operationId": "post_app_opencode_infra_workspaceparticipant_udalit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "workspaceId",
+                  "accountId"
+                ],
+                "properties": {
+                  "workspaceId": {
+                    "type": "string"
+                  },
+                  "accountId": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/workspace/udalit": {
+      "post": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "Удалить workspace: контейнеры и тома удаляет Runner, записи БД — фоновая задача",
+        "operationId": "post_app_opencode_infra_workspace_udalit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "workspaceId"
+                ],
+                "properties": {
+                  "workspaceId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/opencode/workspace/vosstanovit": {
+      "post": {
+        "tags": [
+          "OpenCode"
+        ],
+        "summary": "Восстановить архивный workspace",
+        "operationId": "post_app_opencode_infra_workspace_vosstanovit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "workspaceId"
+                ],
+                "properties": {
+                  "workspaceId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/project/activeList": {
+      "post": {
+        "tags": [
+          "Project"
+        ],
+        "summary": "Список активных проектов",
+        "operationId": "post_app_unitman_infra_project_activelist",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "limit": {
+                    "type": "integer",
+                    "default": 100
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "default": 0
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
     "/api/project/add": {
       "post": {
         "tags": [
@@ -65,7 +3143,312 @@
           "post_app_unitman_infra_repo_typelist"
         ],
         "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/addUser": {
+      "post": {
+        "tags": [
+          "Project"
+        ],
+        "summary": "Добавить пользователя в проект",
+        "operationId": "post_app_unitman_infra_project_adduser",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id",
+                  "userId"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "userId": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/branchesList": {
+      "post": {
+        "tags": [
+          "Project"
+        ],
+        "summary": "Список веток проекта",
+        "operationId": "post_app_unitman_infra_project_brancheslist",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "query": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "default": null
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
         "x-ai-roles": []
+      }
+    },
+    "/api/project/branchesListByCode": {
+      "post": {
+        "tags": [
+          "Project"
+        ],
+        "summary": "Список веток проекта в хранилище до создания проекта",
+        "description": "Ветки запрашиваются напрямую в хранилище по паре «репозиторий + код проекта». Нужно форме добавления проекта: проект в Unitman ещё не создан.",
+        "operationId": "post_app_unitman_infra_project_brancheslistbycode",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "repoId",
+                  "projectCode"
+                ],
+                "properties": {
+                  "repoId": {
+                    "type": "string"
+                  },
+                  "projectCode": {
+                    "type": "string"
+                  },
+                  "query": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "default": null
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/project/disable": {
+      "post": {
+        "tags": [
+          "Project"
+        ],
+        "summary": "Выключить проект",
+        "operationId": "post_app_unitman_infra_project_disable",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/dobavitPeremenuyu": {
+      "post": {
+        "tags": [
+          "Project"
+        ],
+        "summary": "Добавить переменную в проект",
+        "operationId": "post_app_unitman_infra_project_addvariable",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "projectId",
+                  "tip",
+                  "code",
+                  "value"
+                ],
+                "properties": {
+                  "projectId": {
+                    "type": "string"
+                  },
+                  "tip": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/enable": {
+      "post": {
+        "tags": [
+          "Project"
+        ],
+        "summary": "Включить проект",
+        "operationId": "post_app_unitman_infra_project_enable",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/forceRemove": {
+      "post": {
+        "tags": [
+          "Project"
+        ],
+        "summary": "Принудительно удалить проект",
+        "operationId": "post_app_unitman_infra_project_forceremove",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/izmenitPeremenuyu": {
+      "post": {
+        "tags": [
+          "Project"
+        ],
+        "summary": "Изменить значение переменной проекта",
+        "operationId": "post_app_unitman_infra_project_izmenitperemenuyu",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "projectId",
+                  "code",
+                  "newValue"
+                ],
+                "properties": {
+                  "projectId": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "newValue": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
       }
     },
     "/api/project/list": {
@@ -98,7 +3481,867 @@
         "x-ai-confirm": false,
         "x-ai-deps": [],
         "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/my": {
+      "post": {
+        "tags": [
+          "Project"
+        ],
+        "summary": "Мои проекты",
+        "operationId": "post_app_unitman_infra_project_my",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "limit": {
+                    "type": "integer",
+                    "default": 100
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "default": 0
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
         "x-ai-roles": []
+      }
+    },
+    "/api/project/obnovitNastroikiHuka": {
+      "post": {
+        "tags": [
+          "Project"
+        ],
+        "summary": "Обновить настройки webhook проекта",
+        "operationId": "post_app_unitman_infra_project_obnovitnastroikihuka",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id",
+                  "avtosozdanie",
+                  "avtoobnovlenie",
+                  "avtoudalenie",
+                  "obnovlenieBezSbrosaPodgotovki"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "avtosozdanie": {
+                    "type": "boolean"
+                  },
+                  "avtoobnovlenie": {
+                    "type": "boolean"
+                  },
+                  "avtoudalenie": {
+                    "type": "boolean"
+                  },
+                  "obnovlenieBezSbrosaPodgotovki": {
+                    "type": "boolean"
+                  },
+                  "vebhukNastroen": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/poluchitShagiZadachiRunnera": {
+      "post": {
+        "tags": [
+          "Project"
+        ],
+        "summary": "Шаги задания раннера по проекту",
+        "operationId": "post_app_unitman_infra_project_poluchitshagizadachirunnera",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/poluchitVipolnenieZadachiRunnera": {
+      "post": {
+        "tags": [
+          "Project"
+        ],
+        "summary": "Задания раннера по проекту",
+        "operationId": "post_app_unitman_infra_project_poluchitvipolneniezadachirunnera",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/read/{id}": {
+      "post": {
+        "tags": [
+          "Project"
+        ],
+        "summary": "Проект по идентификатору",
+        "operationId": "post_app_unitman_infra_project_byid",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/project/remove": {
+      "post": {
+        "tags": [
+          "Project"
+        ],
+        "summary": "Поставить проект в очередь на удаление",
+        "operationId": "post_app_unitman_infra_project_remove",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/removeUser": {
+      "post": {
+        "tags": [
+          "Project"
+        ],
+        "summary": "Удалить пользователя из проекта",
+        "operationId": "post_app_unitman_infra_project_removeuser",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id",
+                  "userId"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "userId": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/sozdatVetku": {
+      "post": {
+        "tags": [
+          "Project"
+        ],
+        "summary": "Создать ветку проекта",
+        "operationId": "post_app_unitman_infra_project_sozdatvetku",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "projectId",
+                  "nazvanie",
+                  "otVetki"
+                ],
+                "properties": {
+                  "projectId": {
+                    "type": "string"
+                  },
+                  "nazvanie": {
+                    "type": "string"
+                  },
+                  "otVetki": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/project/spisokPeremenihProekta": {
+      "post": {
+        "tags": [
+          "Project"
+        ],
+        "summary": "Переменные проекта",
+        "operationId": "post_app_unitman_infra_project_variableslist",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/statistikaPoProektam": {
+      "post": {
+        "tags": [
+          "Project"
+        ],
+        "summary": "Статистика по проектам",
+        "operationId": "post_app_unitman_infra_project_statistikapoproektam",
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/udalitPeremenuyu": {
+      "post": {
+        "tags": [
+          "Project"
+        ],
+        "summary": "Удалить переменную из проекта",
+        "operationId": "post_app_unitman_infra_project_removevariable",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "projectId",
+                  "code"
+                ],
+                "properties": {
+                  "projectId": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/updateData": {
+      "post": {
+        "tags": [
+          "Project"
+        ],
+        "summary": "Обновить данные проекта",
+        "operationId": "post_app_unitman_infra_project_updatedata",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id",
+                  "newProjectName",
+                  "memoryLimit"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "newProjectName": {
+                    "type": "string"
+                  },
+                  "memoryLimit": {
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/user/{id}": {
+      "post": {
+        "tags": [
+          "Project"
+        ],
+        "summary": "Проекты пользователя",
+        "operationId": "post_app_unitman_infra_project_byuserid",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/usersList": {
+      "post": {
+        "tags": [
+          "Project"
+        ],
+        "summary": "Пользователи проекта",
+        "operationId": "post_app_unitman_infra_project_userslist",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/ustanovitZashishennieVetki": {
+      "post": {
+        "tags": [
+          "Project"
+        ],
+        "summary": "Установить защищённые ветки проекта",
+        "operationId": "post_app_unitman_infra_project_ustanovitzashishennievetki",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "zashishennieVetki": {
+                    "description": "Список масок защищённых веток (wildcard * как в GitLab)",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/webhook/dobavit": {
+      "post": {
+        "tags": [
+          "Webhook"
+        ],
+        "summary": "Добавить webhook проекту",
+        "operationId": "post_app_unitman_infra_projectwebhook_add",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "projectId",
+                  "url"
+                ],
+                "properties": {
+                  "projectId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "example": "https://gitlab.example/hook"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/webhook/obnovit": {
+      "post": {
+        "tags": [
+          "Webhook"
+        ],
+        "summary": "Изменить URL webhook'а",
+        "operationId": "post_app_unitman_infra_projectwebhook_obnovit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id",
+                  "newUrl"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "newUrl": {
+                    "type": "string",
+                    "format": "uri",
+                    "example": "https://gitlab.example/hook"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/webhook/poluchitSobitiyaWebhooka": {
+      "post": {
+        "tags": [
+          "Webhook"
+        ],
+        "summary": "События webhook'а с пагинацией",
+        "operationId": "post_app_unitman_infra_projectwebhook_poluchitsobitiyawebhooka",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "webhookId",
+                  "limit",
+                  "offset"
+                ],
+                "properties": {
+                  "webhookId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "example": 20
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "example": 0
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/webhook/{id}/otkluchit": {
+      "post": {
+        "tags": [
+          "Webhook"
+        ],
+        "summary": "Отключить webhook",
+        "operationId": "post_app_unitman_infra_projectwebhook_otkluchit",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/webhook/{id}/read": {
+      "post": {
+        "tags": [
+          "Webhook"
+        ],
+        "summary": "Webhook по идентификатору",
+        "operationId": "post_app_unitman_infra_projectwebhook_read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/webhook/{id}/udalit": {
+      "post": {
+        "tags": [
+          "Webhook"
+        ],
+        "summary": "Удалить webhook",
+        "operationId": "post_app_unitman_infra_projectwebhook_udalit",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/webhook/{id}/vkluchit": {
+      "post": {
+        "tags": [
+          "Webhook"
+        ],
+        "summary": "Включить webhook",
+        "operationId": "post_app_unitman_infra_projectwebhook_vkluchit",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/project/webhook/{projectId}/spisok": {
+      "post": {
+        "tags": [
+          "Webhook"
+        ],
+        "summary": "Список webhook'ов проекта (для администрирования)",
+        "operationId": "post_app_unitman_infra_projectwebhook_spisok",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/repo/activeList": {
+      "post": {
+        "tags": [
+          "Repo"
+        ],
+        "summary": "Список активных репозиториев",
+        "operationId": "post_app_unitman_infra_repo_activelist",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "limit": {
+                    "type": "integer",
+                    "default": 10
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "default": 0
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/repo/confirm": {
+      "post": {
+        "tags": [
+          "Repo"
+        ],
+        "summary": "Проверить доступ к репозиторию",
+        "operationId": "post_app_unitman_infra_repo_checkaccess",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "repoId"
+                ],
+                "properties": {
+                  "repoId": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/repo/delete": {
+      "post": {
+        "tags": [
+          "Repo"
+        ],
+        "summary": "Удалить репозиторий",
+        "operationId": "post_app_unitman_infra_repo_delete",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "repoId"
+                ],
+                "properties": {
+                  "repoId": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
       }
     },
     "/api/repo/list": {
@@ -121,6 +4364,45 @@
                   "offset": {
                     "type": "integer",
                     "default": 0
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/repo/projectList": {
+      "post": {
+        "tags": [
+          "Repo"
+        ],
+        "summary": "Список проектов репозитория",
+        "operationId": "post_app_unitman_infra_repo_projectlist",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "query": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 },
                 "type": "object"
@@ -181,6 +4463,1890 @@
         "x-ai-roles": [
           "ROLE_ADMIN"
         ]
+      }
+    },
+    "/api/skill/effektivnie": {
+      "post": {
+        "tags": [
+          "Skill"
+        ],
+        "summary": "Эффективный набор навыков для проектов (диагностика)",
+        "operationId": "skill_effective",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "projectIds"
+                ],
+                "properties": {
+                  "projectIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/skill/izmenit": {
+      "post": {
+        "tags": [
+          "Skill"
+        ],
+        "summary": "Изменить навык",
+        "operationId": "skill_update",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "description": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "content": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/skill/otkrepit": {
+      "post": {
+        "tags": [
+          "Skill"
+        ],
+        "summary": "Открепить проектный навык от проекта",
+        "operationId": "skill_detach_project",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id",
+                  "projectId"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "projectId": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/skill/prikrepit": {
+      "post": {
+        "tags": [
+          "Skill"
+        ],
+        "summary": "Прикрепить проектный навык к проектам",
+        "operationId": "skill_attach_projects",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id",
+                  "projectIds"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "projectIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/skill/read": {
+      "post": {
+        "tags": [
+          "Skill"
+        ],
+        "summary": "Полная карточка навыка",
+        "operationId": "skill_read",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/skill/sozdat": {
+      "post": {
+        "tags": [
+          "Skill"
+        ],
+        "summary": "Создать навык",
+        "operationId": "skill_create",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "name",
+                  "scope"
+                ],
+                "properties": {
+                  "slug": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "content": {
+                    "type": "string"
+                  },
+                  "scope": {
+                    "type": "string",
+                    "enum": [
+                      "global",
+                      "project"
+                    ]
+                  },
+                  "projectIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/skill/spisok": {
+      "post": {
+        "tags": [
+          "Skill"
+        ],
+        "summary": "Список навыков (глобальных или проектных)",
+        "operationId": "skill_list",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "scope": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "global",
+                      "project"
+                    ]
+                  },
+                  "projectId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/skill/udalit": {
+      "post": {
+        "tags": [
+          "Skill"
+        ],
+        "summary": "Архивировать навык",
+        "operationId": "skill_archive",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/skill/versii": {
+      "post": {
+        "tags": [
+          "Skill"
+        ],
+        "summary": "История версий навыка",
+        "operationId": "skill_versions",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/list": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Список юнитов с фильтрацией, поиском и сортировкой",
+        "description": "Фильтр `filter` поддерживает `search` — подстроку по имени ИЛИ ветке, `statuses` — массив статусов (`running`, `busy`, `prepared`, `stopped`, `error`), а также `name`, `branch`, `projectId`, `onlyMine`, `unitId`, `unitIds`. Сортировка `filter.sort`: `created_desc` (по умолчанию), `updated_desc`, `name_asc`, `status_priority`. Неизвестные статусы и сортировки игнорируются.",
+        "operationId": "post_app_unitman_infra_unit_list",
+        "requestBody": {
+          "description": "Параметры фильтрации, поиска и сортировки списка юнитов",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "filter": {
+                    "properties": {
+                      "onlyMine": {
+                        "type": "boolean",
+                        "default": false
+                      },
+                      "name": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "default": null
+                      },
+                      "branch": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "default": null
+                      },
+                      "projectId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "default": null
+                      },
+                      "unitId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "default": null
+                      },
+                      "unitIds": {
+                        "default": [],
+                        "oneOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            }
+                          }
+                        ]
+                      },
+                      "search": {
+                        "title": "Подстрока по имени ИЛИ ветке (регистронезависимый поиск). Пустая строка — без фильтра.",
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "default": null
+                      },
+                      "statuses": {
+                        "title": "Статусы юнитов для фильтрации: `running`, `busy`, `prepared`, `stopped`, `error`.",
+                        "description": "Неизвестные значения игнорируются; пустой массив — без фильтра.",
+                        "default": [],
+                        "oneOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "additionalProperties": {
+                              "type": "string"
+                            }
+                          }
+                        ]
+                      },
+                      "sort": {
+                        "title": "Сортировка: `created_desc`, `updated_desc`, `name_asc`, `status_priority`. По умолчанию `created_desc`.",
+                        "type": "string",
+                        "default": "created_desc"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "default": 100
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "default": 0
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/moi": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Мои юниты",
+        "operationId": "post_app_unitman_infra_unit_moi",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "limit": {
+                    "type": "integer",
+                    "example": 10
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "example": 0
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/naitiDubliUnita": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Найти дубли юнитов по проектe и ветке",
+        "operationId": "post_app_unitman_infra_unit_naitidubliunita",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "projectId",
+                  "branch"
+                ],
+                "properties": {
+                  "projectId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "branch": {
+                    "type": "string",
+                    "example": "feature/123"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/obnovit": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Юнит по идентификатору",
+        "operationId": "post_app_unitman_infra_unit_read",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/obnovitKodUnita": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Обновить код юнита",
+        "operationId": "post_app_unitman_infra_unit_obnovitkodunita",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/ostanovit": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Остановить юнит",
+        "operationId": "post_app_unitman_infra_unit_ostanovit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/otkrepitRedaktora": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Открепить редактора от юнита",
+        "operationId": "post_app_unitman_infra_redaktor_otkrepitredaktora",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "unitId",
+                  "userId"
+                ],
+                "properties": {
+                  "unitId": {
+                    "type": "string"
+                  },
+                  "userId": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/podgotovit": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Подготовить юнит к запуску",
+        "operationId": "post_app_unitman_infra_unit_podgotovit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/poluchitKonfigIzHranilisha": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Конфигурация из хранилища по проекту и ветке",
+        "operationId": "post_app_unitman_infra_unit_poluchitkonfigizhranilisha",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "projectId",
+                  "branch"
+                ],
+                "properties": {
+                  "projectId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "branch": {
+                    "type": "string",
+                    "example": "feature/123"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/poluchitKonfigUnita": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Конфигурация юнита",
+        "operationId": "post_app_unitman_infra_unit_poluchitkonfigunita",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/poluchitPeremenieUnita": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Переменные юнита",
+        "operationId": "post_app_unitman_infra_unit_poluchitperemenieunita",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/poluchitProgressZadachiRunnera": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Текущий прогресс задачи runner'а (pull-режим)",
+        "description": "Возвращает снапшот шагов задачи без ожидания завершения Temporal-активити. Источник данных выбирается по состоянию задачи: если она уже завершена (SUCCESS/ERROR/CANCLED) и шаги проставлены в БД, прогресс собирается из БД (переживает истечение TTL снимка); иначе — из снимка раннера. Если раннер ещё не присылал шагов, возвращается пустой прогресс с finished=false. Для push-режима подписывайтесь в Centrifugo на канал unit_progress#<jobId> — payload события идентичен полю data этого ответа.",
+        "operationId": "post_app_unitman_infra_unit_poluchitprogresszadachirunnera",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Запрос текущего прогресса выполнения задачи runner'а",
+                "required": [
+                  "prozesId",
+                  "zadachaId"
+                ],
+                "properties": {
+                  "prozesId": {
+                    "description": "Идентификатор процесса юнита",
+                    "type": "string"
+                  },
+                  "zadachaId": {
+                    "description": "Идентификатор задачи процесса (он же jobId/workflowId)",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/poluchitShagiZadachiRunnera": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Шаги задачи runner'а",
+        "operationId": "post_app_unitman_infra_unit_poluchitshagizadachirunnera",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "prozesId",
+                  "zadachaId"
+                ],
+                "properties": {
+                  "prozesId": {
+                    "type": "string"
+                  },
+                  "zadachaId": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/poluchitSsylkuPoPomoschniku": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Ссылка на помощника (кросс-сервисный адрес)",
+        "operationId": "post_app_unitman_infra_unit_poluchitssylkupopomoschniku",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "projectId",
+                  "service",
+                  "port",
+                  "targetUnitId"
+                ],
+                "properties": {
+                  "projectId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "service": {
+                    "type": "string",
+                    "example": "backend"
+                  },
+                  "port": {
+                    "type": "integer",
+                    "example": 8080
+                  },
+                  "targetUnitId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "suffix": {
+                    "description": "Суффикс, подставляемый в конец ссылки вместо startUri из конфига юнита; null или пустая строка — ссылка без суффикса",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "example": "/api/v1"
+                  },
+                  "type": {
+                    "description": "Протокол искомого порта целевого юнита; null или пустая строка — `http`",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "example": "ws"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/poluchitSsylkuRedaktora": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Персональная подписанная ссылка редактора",
+        "operationId": "post_app_unitman_infra_redaktor_poluchitssylkuredaktora",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "unitId"
+                ],
+                "properties": {
+                  "unitId": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/poluchitVipolnenieZadachiRunnera": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Выполнение задачи runner'а для юнита",
+        "operationId": "post_app_unitman_infra_unit_poluchitvipolneniezadachirunnera",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/pometitKakSlomanii": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Пометить юнит как сломанный",
+        "operationId": "post_app_unitman_infra_unit_pometitkakslomanii",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": [
+          "ROLE_ADMIN"
+        ]
+      }
+    },
+    "/api/unit/prikrepitRedaktora": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Прикрепить редактора к юниту",
+        "operationId": "post_app_unitman_infra_redaktor_prikrepitredaktora",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "unitId",
+                  "userId"
+                ],
+                "properties": {
+                  "unitId": {
+                    "type": "string"
+                  },
+                  "userId": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/proveritKonteinerUnita": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Проверить контейнер юнита",
+        "operationId": "post_app_unitman_infra_unit_proveritkonteinerunita",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/rebuildSpisokUnitov": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Пересобрать проекцию списка юнитов",
+        "operationId": "post_app_unitman_infra_unit_rebuildspisokunitov",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/redaktory": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Список редакторов юнита с состоянием их токенов",
+        "operationId": "post_app_unitman_infra_redaktor_redaktory",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "unitId"
+                ],
+                "properties": {
+                  "unitId": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/sbrositPodgotovku": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Сбросить подготовку юнита",
+        "operationId": "post_app_unitman_infra_unit_sbrositpodgotovku",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/sobrat": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Собрать юнит",
+        "operationId": "post_app_unitman_infra_unit_sobrat",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/sozdat": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Создать юнит",
+        "operationId": "post_app_unitman_infra_unit_sozdat",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "projectId",
+                  "unitName",
+                  "branch"
+                ],
+                "properties": {
+                  "projectId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "unitName": {
+                    "type": "string",
+                    "example": "feature-123"
+                  },
+                  "branch": {
+                    "type": "string",
+                    "example": "feature/123"
+                  },
+                  "memoryLimit": {
+                    "type": "integer",
+                    "example": 0
+                  },
+                  "znacheniePeremenoi": {
+                    "type": "array",
+                    "items": {
+                      "required": [
+                        "id",
+                        "value",
+                        "type"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string",
+                          "example": "string"
+                        },
+                        "targetUnitId": {
+                          "description": "Идентификатор юнита, выбранного пользователем через хелпер переменной. Для переменных без хелпера игнорируется; `null` — хелпер не использовался",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "volumes": {
+                    "description": "Тома юнита. Значения `dir` и `name` берутся из ответа `poluchitKonfigIzHranilisha`, `fileId` — идентификатор файла из медиатеки (может отсутствовать)",
+                    "type": "array",
+                    "items": {
+                      "required": [
+                        "dir",
+                        "name"
+                      ],
+                      "properties": {
+                        "dir": {
+                          "type": "string",
+                          "example": "/var/www/uploads"
+                        },
+                        "name": {
+                          "type": "string",
+                          "example": "uploads"
+                        },
+                        "fileId": {
+                          "description": "Идентификатор файла из медиатеки: либо черновик, загруженный пользователем, либо архив каталога проекта, привязанный к типу тома с `code` = `dir`. Арбитражные файлы проекта отклоняются. Если не передан — том описывает каталог без файла",
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "uuid"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/udalit": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Удалить юнит",
+        "operationId": "post_app_unitman_infra_unit_udalit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/udalitSlomaniyUnit": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Удалить сломанный юнит",
+        "operationId": "post_app_unitman_infra_unit_udalitslomaniyunit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/vipolnitDeistviye": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Выполнить действие над юнитом",
+        "operationId": "post_app_unitman_infra_unit_vipolnitdeistviye",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id",
+                  "actionId",
+                  "values"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "actionId": {
+                    "type": "string"
+                  },
+                  "values": {
+                    "description": "Параметры выполняемого действия",
+                    "type": "array",
+                    "items": {
+                      "required": [
+                        "id",
+                        "value",
+                        "type"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string",
+                          "example": "string"
+                        },
+                        "targetUnitId": {
+                          "description": "Идентификатор юнита, выбранного пользователем через хелпер переменной. Для переменных без хелпера игнорируется; `null` — хелпер не использовался",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/vklyuchitRedaktirovanie": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Включить редактирование файлов юнита",
+        "operationId": "post_app_unitman_infra_redaktor_vklyuchitredaktirovanie",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "unitId"
+                ],
+                "properties": {
+                  "unitId": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/vykluchitRedaktirovanie": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Выключить редактирование файлов юнита",
+        "operationId": "post_app_unitman_infra_redaktor_vykluchitredaktirovanie",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "unitId"
+                ],
+                "properties": {
+                  "unitId": {
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/zapolnitPeremenie": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Заполнить переменные юнита",
+        "operationId": "post_app_unitman_infra_unit_zapolnitperemenie",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "values": {
+                    "description": "Список заполняемых переменных юнита. Можно не передавать, если заполняются только тома",
+                    "type": "array",
+                    "items": {
+                      "required": [
+                        "id",
+                        "value",
+                        "type"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string",
+                          "example": "string"
+                        },
+                        "targetUnitId": {
+                          "description": "Идентификатор юнита, выбранного пользователем через хелпер переменной. Для переменных без хелпера игнорируется; `null` — хелпер не использовался",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "volumes": {
+                    "description": "Тома юнита, которые нужно заполнить. `dir` обязан присутствовать в блоке `unitman_volumes` конфига юнита; имя тома берётся из конфига",
+                    "type": "array",
+                    "items": {
+                      "required": [
+                        "dir"
+                      ],
+                      "properties": {
+                        "dir": {
+                          "description": "Уникальный ключ тома из блока `unitman_volumes`",
+                          "type": "string",
+                          "example": "config"
+                        },
+                        "fileId": {
+                          "description": "Идентификатор архива, загруженного в медиатеку. Если поле не передано — текущий файл тома сохраняется; `null` — файл тома очищается",
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "uuid"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  },
+                  "svyazi": {
+                    "description": "Связи переменных с юнитами, выбранными через хелпер. Пустой массив — связи не меняются; непустой список — полная замена набора связей юнита",
+                    "type": "array",
+                    "items": {
+                      "description": "Связь переменной конфига юнита с юнитом, выбранным через хелпер",
+                      "required": [
+                        "variableId",
+                        "targetUnitId"
+                      ],
+                      "properties": {
+                        "variableId": {
+                          "description": "Идентификатор переменной конфига юнита",
+                          "type": "string"
+                        },
+                        "targetUnitId": {
+                          "description": "Идентификатор выбранного юнита. Должен существовать, быть доступен по проекту и отличаться от самого юнита",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/unit/zapustit": {
+      "post": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Запустить юнит",
+        "operationId": "post_app_unitman_infra_unit_zapustit",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/volumeType/add": {
+      "post": {
+        "tags": [
+          "VolumeType"
+        ],
+        "summary": "Добавить тип тома",
+        "operationId": "post_app_unitman_infra_volumetype_add",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "projectId",
+                  "code",
+                  "name"
+                ],
+                "properties": {
+                  "projectId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "code": {
+                    "description": "Код типа тома; должен совпадать с `dir` тома",
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "config"
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "example": "Конфигурация"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/volumeType/delete": {
+      "post": {
+        "tags": [
+          "VolumeType"
+        ],
+        "summary": "Удалить тип тома",
+        "operationId": "post_app_unitman_infra_volumetype_delete",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "projectId",
+                  "code"
+                ],
+                "properties": {
+                  "projectId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "code": {
+                    "description": "Код типа тома. Удаление запрещено, если к типу привязаны архивы",
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "config"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/volumeType/file/add": {
+      "post": {
+        "tags": [
+          "VolumeType"
+        ],
+        "summary": "Прикрепить архив к типу тома",
+        "operationId": "post_app_unitman_infra_volumetype_addfile",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "projectId",
+                  "code",
+                  "fileId"
+                ],
+                "properties": {
+                  "projectId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "code": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "config"
+                  },
+                  "fileId": {
+                    "description": "Идентификатор архива проекта, загруженного в медиатеку",
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/volumeType/file/delete": {
+      "post": {
+        "tags": [
+          "VolumeType"
+        ],
+        "summary": "Открепить архив от типа тома",
+        "operationId": "post_app_unitman_infra_volumetype_deletefile",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "projectId",
+                  "code",
+                  "fileId"
+                ],
+                "properties": {
+                  "projectId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "code": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "config"
+                  },
+                  "fileId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "udalitFayl": {
+                    "description": "Если true — файл удаляется из медиатеки вместе с отвязкой (при условии, что он не привязан к другим типам)",
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
+    "/api/volumeType/list": {
+      "post": {
+        "tags": [
+          "VolumeType"
+        ],
+        "summary": "Список типов томов проекта",
+        "operationId": "post_app_unitman_infra_volumetype_list",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "projectId"
+                ],
+                "properties": {
+                  "projectId": {
+                    "description": "Идентификатор проекта",
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": false,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
       }
     }
   }

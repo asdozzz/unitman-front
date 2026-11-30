@@ -9,7 +9,7 @@ import {beforeEach, describe, expect, it, vi} from 'vitest';
 
 const SECRET = 'TESTTOKENEXAMPLEVALUE';
 
-const {mockMeta, requestRaw, resolveTool} = vi.hoisted(() => ({
+const {mockMeta, requestRaw, resolveTool, resolveToolIgnoringRoles} = vi.hoisted(() => ({
     mockMeta: {
         operationId: 'demo_operation',
         toolName: 'demo_tool',
@@ -26,6 +26,7 @@ const {mockMeta, requestRaw, resolveTool} = vi.hoisted(() => ({
     },
     requestRaw: vi.fn(),
     resolveTool: vi.fn(),
+    resolveToolIgnoringRoles: vi.fn(),
 }));
 
 vi.mock('@/bootstrap/apiClient', () => ({
@@ -40,6 +41,7 @@ vi.mock('@/modules/ai-chat/services/OpenApiToolRegistry', async (importOriginal)
         openApiToolRegistry: {
             initialize: vi.fn().mockResolvedValue(undefined),
             resolveTool,
+            resolveToolIgnoringRoles,
             searchAndActivate: vi.fn(),
         },
     };
@@ -120,6 +122,7 @@ describe('ToolExecutor tool messages', () => {
     beforeEach(() => {
         requestRaw.mockReset();
         resolveTool.mockReset().mockReturnValue(mockMeta);
+        resolveToolIgnoringRoles.mockReset().mockReturnValue(mockMeta);
     });
 
     it('не пропускает ни одного секрета в tool-сообщение и сохраняет tokenHint', async () => {
@@ -156,6 +159,36 @@ describe('ToolExecutor tool messages', () => {
         expect(result.error).not.toContain(SECRET);
         expect(result.error).not.toContain('oauth2:' + SECRET);
         expect(result.content).toContain(REDACTED_MARKER);
+    });
+
+    it('возвращает forbidden для HTTP 403 и не повторяет запрос', async () => {
+        requestRaw.mockResolvedValue({
+            ok: false,
+            status: 403,
+            data: null,
+            error: 'Доступ запрещен',
+        });
+
+        const result = await toolExecutor.execute('demo_tool', {}, {confirmed: true});
+
+        expect(result.ok).toBe(false);
+        expect(result.status).toBe(403);
+        expect(result.errorKind).toBe('forbidden');
+        expect(result.error).toContain('Access denied');
+        expect(result.error).toContain('Do not retry');
+    });
+
+    it('возвращает forbidden, если инструмент существует, но запрещён ролям', async () => {
+        resolveTool.mockReturnValue(null);
+        resolveToolIgnoringRoles.mockReturnValue({...mockMeta, roles: ['ROLE_ADMIN']});
+
+        const result = await toolExecutor.execute('admin_tool', {}, {confirmed: true});
+
+        expect(result.ok).toBe(false);
+        expect(result.status).toBe(403);
+        expect(result.errorKind).toBe('forbidden');
+        expect(result.error).toContain('ROLE_ADMIN');
+        expect(requestRaw).not.toHaveBeenCalled();
     });
 
     it('отбрасывает несериализуемое тело и возвращает общую ошибку (fail closed)', async () => {
