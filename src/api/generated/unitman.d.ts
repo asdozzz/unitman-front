@@ -5578,6 +5578,8 @@ export type components = {
             /** @description true — текущий пользователь может управлять участниками (владелец) */
             canManage?: boolean;
             errorKey?: string | null;
+            /** @description Настоящий текст ошибки от раннера (без секретов) */
+            errorMessage?: string | null;
             /** Format: uuid */
             id: string;
             ideLink?: string | null;
@@ -6387,6 +6389,8 @@ export type components = {
             /** @example 1762000000 */
             createdAt: number;
             errorKey?: string | null;
+            /** @description Настоящий текст ошибки от раннера (без секретов) */
+            errorMessage?: string | null;
             /** Format: uuid */
             id: string;
             ideLink?: string | null;

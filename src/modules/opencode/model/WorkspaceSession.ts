@@ -37,6 +37,8 @@ export type WorkspaceSession = {
     archived: boolean;
     archiveReason: string | null;
     errorKey: string | null;
+    /** Настоящий текст ошибки от раннера; нет у старых ответов. */
+    errorMessage?: string | null;
     projects: WorkspaceProject[];
     ideLink: string | null;
     createdAt: number;
@@ -133,6 +135,8 @@ export type WorkspaceState = {
     archived: boolean;
     archiveReason: string | null;
     errorKey: string | null;
+    /** Настоящий текст ошибки от раннера; нет у старых ответов. */
+    errorMessage?: string | null;
     projects: WorkspaceProject[];
     ideLink: string | null;
     /** Сервер уже учёл роль и занятость: можно ли отправить сообщение. */

@@ -576,7 +576,7 @@ watch(() => props.id, (noviyId) => {
         variant="danger"
         class="opencode-chat__banner"
     >
-      {{ perevodKlyucha(oshibkaSostoyaniyaWorkspace) ?? perevodKlyucha(workspace?.errorKey) ?? $t('opencode.workspace.errors.operation_failed') }}
+      {{ workspace?.errorMessage ?? perevodKlyucha(oshibkaSostoyaniyaWorkspace) ?? perevodKlyucha(workspace?.errorKey) ?? $t('opencode.workspace.errors.operation_failed') }}
 
       <template #actions>
         <GhButton

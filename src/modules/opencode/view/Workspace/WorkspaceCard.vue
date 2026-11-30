@@ -238,7 +238,11 @@ function perevodKlyucha(klyuch: string | null | undefined): string | null {
     return i18n.global.te(klyuch) ? i18n.global.t(klyuch) : klyuch;
 }
 
-const oshibka = computed(() => perevodKlyucha(props.workspace.errorKey));
+// Настоящий текст ошибки важнее общего ключа: пользователь должен видеть
+// реальную причину (например, вывод раннера), а не заглушку перевода.
+const oshibka = computed(
+    () => props.workspace.errorMessage ?? perevodKlyucha(props.workspace.errorKey),
+);
 </script>
 
 <template>
