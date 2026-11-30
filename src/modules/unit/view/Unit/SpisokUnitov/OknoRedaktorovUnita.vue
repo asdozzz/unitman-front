@@ -181,6 +181,14 @@ function otkritSsylku(): void {
     return;
   }
 
+  // Относительное значение (например, голый подписанный токен) открывать
+  // нельзя: браузер развернул бы его в путь приложения и показал 404.
+  if (!/^https?:\/\//i.test(ssylka.value.ssylka)) {
+    console.warn("[unit-redaktor] бэкенд вернул не абсолютный URL", ssylka.value.ssylka);
+    stor.oshibka = "unit.redaktor.link.start_failed";
+    return;
+  }
+
   window.open(ssylka.value.ssylka, "_blank", "noopener,noreferrer");
 }
 </script>

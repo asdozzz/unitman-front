@@ -16,6 +16,28 @@ const route = useRoute();
 const zagruzka = ref(true);
 const oshibka = ref<string | null>(null);
 
+/**
+ * Ссылка редактора обязана быть абсолютным URL: её подставляют в
+ * `location.replace()`. Относительное значение (например, голый подписанный
+ * токен) браузер развернул бы в путь приложения, и роутер показал бы 404.
+ */
+function etoAbsolyutnayaSsylka(ssylka: string): boolean {
+  return /^https?:\/\//i.test(ssylka);
+}
+
+/** Достаёт ключ перевода ошибки из любого варианта конверта ответа. */
+function oshibkaIzOtveta(response: Awaited<ReturnType<typeof RedaktorService.poluchitSsylkuRedaktora>>): string {
+  if (response.status === "fail") {
+    return response.data.message;
+  }
+
+  if (response.status === "error") {
+    return response.message;
+  }
+
+  return "unit.redaktor.link.start_failed";
+}
+
 async function otkryt(): Promise<void> {
   zagruzka.value = true;
   oshibka.value = null;
@@ -30,12 +52,23 @@ async function otkryt(): Promise<void> {
   const response = await RedaktorService.poluchitSsylkuRedaktora({ unitId });
 
   if (response.status !== "success" || !response.data.ssylka) {
+    // Показываем причину с бэкенда (например, «юнит не подготовлен»),
+    // а не общий текст «не удалось запустить редактор».
+    oshibka.value = oshibkaIzOtveta(response);
+    zagruzka.value = false;
+    return;
+  }
+
+  const ssylka = response.data.ssylka;
+
+  if (!etoAbsolyutnayaSsylka(ssylka)) {
+    console.warn("[unit-redaktor] бэкенд вернул не абсолютный URL", ssylka);
     oshibka.value = "unit.redaktor.link.start_failed";
     zagruzka.value = false;
     return;
   }
 
-  window.location.replace(response.data.ssylka);
+  window.location.replace(ssylka);
 }
 
 onMounted(() => {

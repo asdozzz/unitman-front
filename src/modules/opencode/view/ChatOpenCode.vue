@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
-import { useQuasar } from "quasar";
 import { useRoute, useRouter } from "vue-router";
 import i18n from "@/bootstrap/translator";
 import {
     GhBanner,
     GhBox,
     GhButton,
+    GhDialog,
     GhEmptyState,
     GhIcon,
     GhInput,
@@ -44,7 +44,6 @@ const props = defineProps<{ id: string }>();
 
 const router = useRouter();
 const route = useRoute();
-const $q = useQuasar();
 const stor = useStorChataOpenCode();
 const storSessiy = useStorSpiskaSessiyOpenCode();
 const storRekvizitov = useStorSpiskaRekvizitovOpenCode();
@@ -163,6 +162,12 @@ const vvodZablokirovan = computed(() => arhivirovana.value || !mozhnoOtpravlyat.
 
 /** Текст промпта, который пользователь набирает. */
 const prompt = ref("");
+
+/** Диалог подтверждения удаления workspace. */
+const otkritPodtverzhdenieUdaleniya = ref(false);
+
+/** Пока удаление выполняется, диалог блокирует повторный клик. */
+const udalenieVProzesse = ref(false);
 
 /** Черновики ответов на вопросы текущего хода, по id вопроса. */
 const chernoviki = ref<Record<string, ChernovikOtvetaOpenCode>>({});
@@ -354,21 +359,39 @@ function vosstanovitWorkspace() {
 
 /** Удаление необратимо: после запуска возвращаемся к списку workspace. */
 function udalitWorkspace() {
-    $q.dialog({
-        title: i18n.global.t("opencode.workspace.delete.caption"),
-        message: i18n.global.t("opencode.workspace.delete.message", { name: zagolovok.value }),
-        persistent: true,
-        ok: {
-            label: i18n.global.t("common.buttons.delete"),
-            color: "negative",
-            unelevated: true,
-        },
-        cancel: { label: i18n.global.t("common.buttons.cancel"), flat: true },
-    }).onOk(async () => {
-        if (await stor.udalitWorkspace()) {
+    otkritPodtverzhdenieUdaleniya.value = true;
+}
+
+/** Закрыть диалог удаления, не прерывая уже начатую операцию. */
+function zakritUdalenieWorkspace(): void {
+    if (udalenieVProzesse.value) {
+        return;
+    }
+
+    otkritPodtverzhdenieUdaleniya.value = false;
+}
+
+/**
+ * Удаление необратимо: после ответа бэкенда возвращаемся к списку workspace.
+ * При ошибке диалог закрывается, а причина показывается в баннере состояния.
+ */
+async function podtverditUdalenieWorkspace(): Promise<void> {
+    if (udalenieVProzesse.value) {
+        return;
+    }
+
+    udalenieVProzesse.value = true;
+
+    try {
+        const uspeh = await stor.udalitWorkspace();
+        otkritPodtverzhdenieUdaleniya.value = false;
+
+        if (uspeh) {
             void router.push({ name: "opencode_workspaces" });
         }
-    });
+    } finally {
+        udalenieVProzesse.value = false;
+    }
 }
 
 onMounted(async () => {
@@ -788,6 +811,36 @@ watch(() => props.id, (noviyId) => {
 
   <FormaPrivyazkiUnitaKSessii />
   <OknoSsylkiWorkspace />
+
+  <GhDialog
+      :model-value="otkritPodtverzhdenieUdaleniya"
+      persistent
+      width="440px"
+      :title="$t('opencode.workspace.delete.caption')"
+      :close-label="$t('common.buttons.close')"
+      @update:model-value="zakritUdalenieWorkspace"
+  >
+    <p class="opencode-chat__confirm-text">
+      {{ $t('opencode.workspace.delete.message', { name: zagolovok }) }}
+    </p>
+
+    <template #footer>
+      <GhButton
+          variant="default"
+          :label="$t('common.buttons.cancel')"
+          :disabled="udalenieVProzesse"
+          @click="zakritUdalenieWorkspace"
+      />
+      <GhButton
+          variant="danger"
+          icon="trash"
+          :label="$t('common.buttons.delete')"
+          :loading="udalenieVProzesse"
+          :disabled="udalenieVProzesse"
+          @click="podtverditUdalenieWorkspace"
+      />
+    </template>
+  </GhDialog>
 </template>
 
 <style scoped>
@@ -1004,6 +1057,10 @@ watch(() => props.id, (noviyId) => {
 
 .opencode-chat__send-error {
   margin-bottom: 8px;
+}
+
+.opencode-chat__confirm-text {
+  margin: 0;
 }
 
 .opencode-chat__composer-row {

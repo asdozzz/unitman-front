@@ -643,6 +643,7 @@
     }
   },
   "unit": {
+    "podgotovka_ne_zavershena": "The unit is not prepared: run preparation first",
     "proekt": {
       "tabs": {
         "project_data": "Project Data",

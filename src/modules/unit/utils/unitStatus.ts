@@ -169,12 +169,17 @@ export function deriveUnitUiState(source: UnitStatusSource): UnitUiState {
     let status: UnitUiStatus;
     let labelKey: string;
 
-    if (source.error) {
-        status = "error";
-        labelKey = "unit.spisok_unitov.card.status.error";
-    } else if (zanyat) {
+    // Занятость важнее ошибки: пока идёт активный процесс (или захват),
+    // карточка обязана показывать «в работе». Иначе устаревший флаг error
+    // от прошлой неудачи маскирует текущую активность, карточка выглядит
+    // как «ошибка», а клик по видимой кнопке сборки падает в
+    // `unit.wait_another_proccess`.
+    if (zanyat) {
         status = "busy";
         labelKey = "unit.spisok_unitov.card.status.busy";
+    } else if (source.error) {
+        status = "error";
+        labelKey = "unit.spisok_unitov.card.status.error";
     } else if (source.zapushen) {
         status = "running";
         labelKey = "unit.spisok_unitov.card.status.running";

@@ -643,6 +643,7 @@
     }
   },
   "unit": {
+    "podgotovka_ne_zavershena": "Юнит не подготовлен: сначала выполните подготовку",
     "proekt": {
       "tabs": {
         "project_data": "Данные проекта",

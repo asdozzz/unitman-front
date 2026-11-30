@@ -25,11 +25,10 @@ export type ZahvatUvedomleniyWorkspaceResponse = {
 /**
  * Сервис workspace OpenCode.
  *
- * Чат, состояние, история, результат и прогресс идут через независимый
- * агрегат `/opencode/workspace-session/*` (таблицы
- * `opencode_workspace_session*`). Жизненный цикл и участники остаются на
- * прежних маршрутах `/opencode/workspace/*`: бэкенд внутри роутит их по
- * флагам `OPENCODE_WORKSPACE_READ/WRITE`. Сигнатуры методов не меняются.
+ * Чат, состояние, история, результат и прогресс идут через агрегат
+ * `/opencode/workspace-session/*` (таблицы `opencode_workspace_session*`).
+ * Жизненный цикл и участники — через `/opencode/workspace/*`; оба набора
+ * маршрутов работают с одним агрегатом, легаси-ветки и флаги cutover удалены.
  *
  * Артефакты хода (`poluchitSsylkuFajla`, `poluchitTekstFajla`) остаются на
  * `/opencode/fajl/*`: их обработчик ищет ход и в легаси, и в новом агрегате.

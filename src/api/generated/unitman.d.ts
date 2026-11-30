@@ -46,6 +46,26 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/account/centrifugoToken": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Выдать connection-токен Centrifugo
+         * @description Возвращает JWT HS256 для подключения к Centrifugo. Подписан общим секретом CENTRIFUGO_SECRET, `sub` — id текущего аккаунта. Короткоживущий: клиент запрашивает новый при переподключении.
+         */
+        post: operations["post_app_account_infra_centrifugotoken__invoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/account/changeEmailByAdmin": {
         parameters: {
             query?: never;
@@ -6583,6 +6603,50 @@ export interface operations {
             };
             /** @description Ошибка обработки (FailEnvelope либо ErrorEnvelope) */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_app_account_infra_centrifugotoken__invoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Connection-токен */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @example eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9... */
+                            token: string;
+                        };
+                        /**
+                         * @example success
+                         * @enum {string}
+                         */
+                        status: "success";
+                    };
+                };
+            };
+            /** @description Не авторизован */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Недостаточно прав (security.access_denied) */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

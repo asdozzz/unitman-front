@@ -9,6 +9,7 @@ import {
     GhBox,
     GhButton,
     GhCheckbox,
+    GhDialog,
     GhEmptyState,
     GhInput,
     GhSkeleton,
@@ -58,6 +59,16 @@ const netRekvizitov = computed(() => storRekvizitov.spisok.length === 0);
 /** Текущий фильтр: инициализируется из URL, чтобы ссылка была воспроизводимой. */
 const filtr = ref<FiltriWorkspace>(prochitatFiltriWorkspaceIzQuery(route.query as Record<string, unknown>));
 const poisk = ref(filtr.value.search ?? "");
+
+/** Workspace, для которого открыт диалог удаления. */
+const workspaceDlyaUdaleniya = ref<Workspace | null>(null);
+
+/** Пока идёт удаление, диалог остаётся открытым и блокирует повторный клик. */
+const udalenieIdet = computed<boolean>(() =>
+   workspaceDlyaUdaleniya.value !== null
+   && dejstvie.value === "delete"
+   && dejstvieId.value === workspaceDlyaUdaleniya.value.id,
+);
 
 /** Обёртка поля поиска — нужна для фокуса по `/`. */
 const polePoiska = ref<HTMLElement | null>(null);
@@ -217,19 +228,28 @@ function otkritUniti(unitIds: string[]) {
 
 /** Удаление необратимо: контейнер, тома, каталог и записи БД. */
 function udalit(workspace: Workspace) {
-    $q.dialog({
-        title: i18n.global.t("opencode.workspace.delete.caption"),
-        message: i18n.global.t("opencode.workspace.delete.message", { name: workspace.name }),
-        persistent: true,
-        ok: {
-            label: i18n.global.t("common.buttons.delete"),
-            color: "negative",
-            unelevated: true,
-        },
-        cancel: { label: i18n.global.t("common.buttons.cancel"), flat: true },
-    }).onOk(() => {
-        void stor.udalit(workspace.id);
-    });
+    workspaceDlyaUdaleniya.value = workspace;
+}
+
+/** Закрыть диалог удаления, не прерывая уже начатую операцию. */
+function zakritUdalenie(): void {
+    if (udalenieIdet.value) {
+        return;
+    }
+
+    workspaceDlyaUdaleniya.value = null;
+}
+
+/** Подтверждение удаления: после ответа бэкенда диалог закрывается. */
+async function podtverditUdalenie(): Promise<void> {
+    const workspace = workspaceDlyaUdaleniya.value;
+
+    if (workspace === null) {
+        return;
+    }
+
+    await stor.udalit(workspace.id);
+    workspaceDlyaUdaleniya.value = null;
 }
 
 /** Селекторы, внутри которых страничные хоткеи не перехватываются. */
@@ -432,6 +452,36 @@ onUnmounted(() => {
     </div>
 
     <FormaSozdaniyaWorkspace @sozdan="perejtiVWorkspace" />
+
+    <GhDialog
+        :model-value="workspaceDlyaUdaleniya !== null"
+        persistent
+        width="440px"
+        :title="$t('opencode.workspace.delete.caption')"
+        :close-label="$t('common.buttons.close')"
+        @update:model-value="zakritUdalenie"
+    >
+      <p class="opencode-list__confirm-text">
+        {{ $t('opencode.workspace.delete.message', { name: workspaceDlyaUdaleniya?.name ?? '' }) }}
+      </p>
+
+      <template #footer>
+        <GhButton
+            variant="default"
+            :label="$t('common.buttons.cancel')"
+            :disabled="udalenieIdet"
+            @click="zakritUdalenie"
+        />
+        <GhButton
+            variant="danger"
+            icon="trash"
+            :label="$t('common.buttons.delete')"
+            :loading="udalenieIdet"
+            :disabled="udalenieIdet"
+            @click="podtverditUdalenie"
+        />
+      </template>
+    </GhDialog>
   </GhBox>
 </template>
 
@@ -476,6 +526,10 @@ onUnmounted(() => {
 }
 
 .opencode-list__banner {
+  margin: 0;
+}
+
+.opencode-list__confirm-text {
   margin: 0;
 }
 
