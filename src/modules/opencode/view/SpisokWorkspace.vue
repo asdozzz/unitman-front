@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
-import { useQuasar } from "quasar";
 import { useRoute, useRouter } from "vue-router";
-import i18n from "@/bootstrap/translator";
 import {
     GhBanner,
     GhBox,
@@ -36,7 +34,6 @@ import FormaSozdaniyaWorkspace from "@/modules/opencode/view/FormaSozdaniyaWorks
  * действие: архив требует подтверждения при незакоммиченных файлах, удаление
  * необратимо.
  */
-const $q = useQuasar();
 const route = useRoute();
 const router = useRouter();
 const stor = useStorSpiskaWorkspace();
@@ -63,11 +60,37 @@ const poisk = ref(filtr.value.search ?? "");
 /** Workspace, для которого открыт диалог удаления. */
 const workspaceDlyaUdaleniya = ref<Workspace | null>(null);
 
+/** Workspace, для которого открыт диалог создания юнитов. */
+const workspaceDlyaSozdaniyaUnitov = ref<Workspace | null>(null);
+
+/**
+ * Подтверждение архивации с незакоммиченными файлами: workspace и список
+ * проектов с файлами, которые бэкенд вернул в `requiresConfirmation`.
+ */
+const arhivaciyaSPodtverzhdeniem = ref<{
+    workspace: Workspace;
+    dirtyProjects: Schema<"RezultatArhivaciiWorkspace">["dirtyProjects"];
+} | null>(null);
+
 /** Пока идёт удаление, диалог остаётся открытым и блокирует повторный клик. */
 const udalenieIdet = computed<boolean>(() =>
    workspaceDlyaUdaleniya.value !== null
    && dejstvie.value === "delete"
    && dejstvieId.value === workspaceDlyaUdaleniya.value.id,
+);
+
+/** Пока идёт создание юнитов, диалог остаётся открытым и блокирует повторный клик. */
+const sozdanieUnitovIdet = computed<boolean>(() =>
+   workspaceDlyaSozdaniyaUnitov.value !== null
+   && dejstvie.value === "create_units"
+   && dejstvieId.value === workspaceDlyaSozdaniyaUnitov.value.id,
+);
+
+/** Пока идёт принудительная архивация, диалог остаётся открытым и блокирует повторный клик. */
+const arhivaciyaIdet = computed<boolean>(() =>
+   arhivaciyaSPodtverzhdeniem.value !== null
+   && dejstvie.value === "archive"
+   && dejstvieId.value === arhivaciyaSPodtverzhdeniem.value.workspace.id,
 );
 
 /** Обёртка поля поиска — нужна для фокуса по `/`. */
@@ -128,42 +151,11 @@ function perejtiVWorkspace(id: string) {
     });
 }
 
-const PRAVILA_EKRANIROVANIYA: ReadonlyArray<readonly [RegExp, string]> = [
-    [/&/g, "\u0026amp;"],
-    [/</g, "\u0026lt;"],
-    [/>/g, "\u0026gt;"],
-    [/\x22/g, "\u0026quot;"],
-    [/'/g, "\u0026#39;"],
-];
-
-/** Имена и пути файлов приходят из репозитория — экранируем перед вставкой в HTML. */
-function ekranirovatHtml(znachenie: string): string {
-    return PRAVILA_EKRANIROVANIYA.reduce(
-        (rezultat: string, [shablon, zamena]: readonly [RegExp, string]) => rezultat.replace(shablon, zamena),
-        znachenie,
-    );
-}
-
-/** HTML списка незакоммиченных файлов по проектам для диалога подтверждения. */
-function sostavitDirtyHtml(dirtyProjects: Schema<"RezultatArhivaciiWorkspace">["dirtyProjects"]): string {
-    const proekti = dirtyProjects.map((project) => {
-        const fajly = project.files
-            .slice(0, 10)
-            .map((file) => `<li>${ekranirovatHtml(file)}</li>`)
-            .join("");
-        const ostalnie = project.files.length > 10 ? "<li>…</li>" : "";
-
-        return `<div class="q-mt-sm"><b>${ekranirovatHtml(project.name)}</b><ul class="q-my-xs">${fajly}${ostalnie}</ul></div>`;
-    }).join("");
-
-    return `<div>${i18n.global.t('opencode.workspace.archive.dirty_intro')}</div>${proekti}`;
-}
-
 /**
  * Архивировать workspace.
  *
  * Первый запрос идёт без `force`. Если есть незакоммиченные файлы, бэкенд
- * просит подтверждение — показываем диалог и повторяем с `force: true`.
+ * просит подтверждение — открываем диалог и повторяем с `force: true`.
  */
 async function arhivirovat(workspace: Workspace) {
     const result = await stor.arhivirovat(workspace.id);
@@ -172,20 +164,31 @@ async function arhivirovat(workspace: Workspace) {
         return;
     }
 
-    $q.dialog({
-        title: i18n.global.t("opencode.workspace.archive.dirty_caption"),
-        message: sostavitDirtyHtml(result.dirtyProjects),
-        html: true,
-        persistent: true,
-        ok: {
-            label: i18n.global.t("opencode.workspace.archive.force"),
-            color: "warning",
-            unelevated: true,
-        },
-        cancel: { label: i18n.global.t("common.buttons.cancel"), flat: true },
-    }).onOk(() => {
-        void stor.arhivirovat(workspace.id, true);
-    });
+    arhivaciyaSPodtverzhdeniem.value = {
+        workspace,
+        dirtyProjects: result.dirtyProjects,
+    };
+}
+
+/** Закрыть диалог архивации с изменениями, не прерывая уже начатую операцию. */
+function zakritArhivaciyu(): void {
+    if (arhivaciyaIdet.value) {
+        return;
+    }
+
+    arhivaciyaSPodtverzhdeniem.value = null;
+}
+
+/** Принудительная архивация: после ответа бэкенда диалог закрывается. */
+async function podtverditArhivaciyu(): Promise<void> {
+    const celi = arhivaciyaSPodtverzhdeniem.value;
+
+    if (celi === null) {
+        return;
+    }
+
+    await stor.arhivirovat(celi.workspace.id, true);
+    arhivaciyaSPodtverzhdeniem.value = null;
 }
 
 function vosstanovit(workspace: Workspace) {
@@ -195,26 +198,33 @@ function vosstanovit(workspace: Workspace) {
 /**
  * Создать юниты для всех проектов workspace.
  *
- * После успеха карточка покажет чипсы созданных юнитов, а действие исчезнет:
- * повторное создание запрещено и на бэкенде.
+ * Открывает диалог подтверждения. После успеха карточка покажет чипсы
+ * созданных юнитов, а действие исчезнет: повторное создание запрещено
+ * и на бэкенде.
  */
 function sozdatUniti(workspace: Workspace) {
-    $q.dialog({
-        title: i18n.global.t("opencode.workspace.units.confirm_title"),
-        message: i18n.global.t("opencode.workspace.units.confirm_message", {
-            name: workspace.name,
-            count: workspace.projects.length,
-        }),
-        persistent: true,
-        ok: {
-            label: i18n.global.t("opencode.workspace.buttons.create_units"),
-            color: "primary",
-            unelevated: true,
-        },
-        cancel: { label: i18n.global.t("common.buttons.cancel"), flat: true },
-    }).onOk(() => {
-        void stor.sozdatUniti(workspace.id);
-    });
+    workspaceDlyaSozdaniyaUnitov.value = workspace;
+}
+
+/** Закрыть диалог создания юнитов, не прерывая уже начатую операцию. */
+function zakritSozdanieUnitov(): void {
+    if (sozdanieUnitovIdet.value) {
+        return;
+    }
+
+    workspaceDlyaSozdaniyaUnitov.value = null;
+}
+
+/** Подтверждение создания юнитов: после ответа бэкенда диалог закрывается. */
+async function podtverditSozdanieUnitov(): Promise<void> {
+    const workspace = workspaceDlyaSozdaniyaUnitov.value;
+
+    if (workspace === null) {
+        return;
+    }
+
+    await stor.sozdatUniti(workspace.id);
+    workspaceDlyaSozdaniyaUnitov.value = null;
 }
 
 /** Перейти на страницу юнитов с фильтром по созданным юнитам. */
@@ -482,6 +492,81 @@ onUnmounted(() => {
         />
       </template>
     </GhDialog>
+
+    <GhDialog
+        :model-value="workspaceDlyaSozdaniyaUnitov !== null"
+        persistent
+        width="440px"
+        :title="$t('opencode.workspace.units.confirm_title')"
+        :close-label="$t('common.buttons.close')"
+        @update:model-value="zakritSozdanieUnitov"
+    >
+      <p class="opencode-list__confirm-text">
+        {{ $t('opencode.workspace.units.confirm_message', {
+          name: workspaceDlyaSozdaniyaUnitov?.name ?? '',
+          count: workspaceDlyaSozdaniyaUnitov?.projects.length ?? 0,
+        }) }}
+      </p>
+
+      <template #footer>
+        <GhButton
+            variant="default"
+            :label="$t('common.buttons.cancel')"
+            :disabled="sozdanieUnitovIdet"
+            @click="zakritSozdanieUnitov"
+        />
+        <GhButton
+            variant="primary"
+            icon="package"
+            :label="$t('opencode.workspace.buttons.create_units')"
+            :loading="sozdanieUnitovIdet"
+            :disabled="sozdanieUnitovIdet"
+            @click="podtverditSozdanieUnitov"
+        />
+      </template>
+    </GhDialog>
+
+    <GhDialog
+        :model-value="arhivaciyaSPodtverzhdeniem !== null"
+        persistent
+        width="440px"
+        :title="$t('opencode.workspace.archive.dirty_caption')"
+        :close-label="$t('common.buttons.close')"
+        @update:model-value="zakritArhivaciyu"
+    >
+      <p class="opencode-list__confirm-text">
+        {{ $t('opencode.workspace.archive.dirty_intro') }}
+      </p>
+
+      <div
+          v-for="proekt in arhivaciyaSPodtverzhdeniem?.dirtyProjects ?? []"
+          :key="proekt.projectId"
+          class="opencode-list__dirty-project"
+      >
+        <span class="opencode-list__dirty-name">{{ proekt.name }}</span>
+        <ul class="opencode-list__dirty-files">
+          <li v-for="fayl in proekt.files.slice(0, 10)" :key="fayl">{{ fayl }}</li>
+          <li v-if="proekt.files.length > 10">…</li>
+        </ul>
+      </div>
+
+      <template #footer>
+        <GhButton
+            variant="default"
+            :label="$t('common.buttons.cancel')"
+            :disabled="arhivaciyaIdet"
+            @click="zakritArhivaciyu"
+        />
+        <GhButton
+            variant="primary"
+            icon="archive"
+            :label="$t('opencode.workspace.archive.force')"
+            :loading="arhivaciyaIdet"
+            :disabled="arhivaciyaIdet"
+            @click="podtverditArhivaciyu"
+        />
+      </template>
+    </GhDialog>
   </GhBox>
 </template>
 
@@ -531,6 +616,19 @@ onUnmounted(() => {
 
 .opencode-list__confirm-text {
   margin: 0;
+}
+
+.opencode-list__dirty-project {
+  margin-top: 12px;
+}
+
+.opencode-list__dirty-name {
+  font-weight: var(--fontWeight-semibold);
+}
+
+.opencode-list__dirty-files {
+  margin: 4px 0 0;
+  padding-left: 20px;
 }
 
 .opencode-list__link {

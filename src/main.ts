@@ -22,9 +22,10 @@ app.use(i18n);
 app.use(pinia)
 app.use(router)
 // `Dialog` регистрируется явно: Quasar не устанавливает его автоматически
-// (в отличие от Platform/Body/Dark/Screen/History/Lang/IconSet), и без него
-// `$q.dialog` не существует — подтверждение архивации сессии просто не
-// открывалось, а обработчик клика падал на `undefined`.
+// (в отличие от Platform/Body/Dark/Screen/History/Lang/IconSet). Императивные
+// `$q.dialog` в коде больше не используются — подтверждения переехали на
+// компонент GhDialog, — но плагин оставлен, чтобы API был доступен, если
+// императивный диалог понадобится снова.
 app.use(Quasar, {
     plugins: {Dialog, Notify},
     config: {
