@@ -25,6 +25,11 @@ class ProektiService {
         return apiClient.post('/project/add', params);
     }
 
+    /** Массово создать проекты Unitman из выбранных проектов хранилища. */
+    dobavitMnogo(params: Schema<"DobavitProektiKRepu">) {
+        return apiClient.post('/project/addMany', params);
+    }
+
     ustanovitZashishennieVetki(params: Schema<"UstanovitZashishennieVetkiProekta">) {
         return apiClient.post('/project/ustanovitZashishennieVetki', params);
     }

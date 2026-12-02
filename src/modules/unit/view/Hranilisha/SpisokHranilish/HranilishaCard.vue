@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import {computed, ref} from "vue";
 import {storeToRefs} from "pinia";
+import {Notify} from "quasar";
 import type {Hranilishe} from "@/modules/unit/store/SpisokHranilish/model/Hranilishe";
 import {useSpisokHranilishStore} from "@/modules/unit/store/SpisokHranilishStore";
+import {useSpisokProektovStore} from "@/modules/unit/store/SpisokProekotovStore";
 import HranilishaCardHeader from "@/modules/unit/view/Hranilisha/SpisokHranilish/HranilishaCardHeader.vue";
 import HranilishaCardMenu from "@/modules/unit/view/Hranilisha/SpisokHranilish/HranilishaCardMenu.vue";
+import VyborProektovHranilisha from "@/modules/unit/view/Hranilisha/VyborProektovHranilisha.vue";
+import type {RezultatDobavleniyaProektov} from "@/modules/unit/model/VibranniyProektHranilisha";
 import {
   GhBox,
   GhButton,
@@ -20,9 +24,26 @@ const props = defineProps<{
 
 const hranilishaStore = useSpisokHranilishStore();
 const {loaderObnovleniyaHranilisha} = storeToRefs(hranilishaStore);
+const spisokProektovStore = useSpisokProektovStore();
 
 const prompt = ref(false);
+const pokazatVybor = ref(false);
 const podtverzhdenieImeni = ref<string>("");
+
+function obrabotatSozdanieProektov(result: RezultatDobavleniyaProektov): void {
+  const propushcheno = result.skipped.length;
+
+  Notify.create({
+    type: propushcheno > 0 ? "warning" : "positive",
+    message: propushcheno > 0
+        ? `Создано проектов: ${result.created.length}, пропущено: ${propushcheno}`
+        : `Создано проектов: ${result.created.length}`,
+  });
+
+  if (spisokProektovStore.spisok.length > 0) {
+    void spisokProektovStore.poluchitSpisokProektov();
+  }
+}
 
 /** Кнопка удаления активна только при точном совпадении имени. */
 const imyaSovpadaet = computed<boolean>(
@@ -124,7 +145,23 @@ async function podtverditUdalenie() {
         </span>
       </div>
     </div>
+
+    <div class="hranilisha-card__actions">
+      <GhButton
+          variant="default"
+          icon="repo"
+          :label="$t('unit.spisok_rep.card.buttons.select_projects')"
+          @click="pokazatVybor = true"
+      />
+    </div>
   </GhBox>
+
+  <VyborProektovHranilisha
+      v-model="pokazatVybor"
+      mode="repo"
+      :repo-id="item.id"
+      @created="obrabotatSozdanieProektov"
+  />
 </template>
 
 <style scoped>
@@ -140,6 +177,12 @@ async function podtverditUdalenie() {
   flex-direction: column;
   gap: 8px;
   padding: 12px 16px;
+}
+
+.hranilisha-card__actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 16px 12px;
 }
 
 .hranilisha-card__field {

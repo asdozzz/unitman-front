@@ -774,7 +774,8 @@
           "more": "More",
           "edit": "Edit",
           "confirm": "Verify",
-          "delete": "Delete"
+          "delete": "Delete",
+          "select_projects": "Select projects"
         },
         "delete_confirm": {
           "title": "Delete repository?",
@@ -973,10 +974,28 @@
           "url": "Url"
         }
       },
+      "hints": {
+        "token_for_projects": "Enter a token to select repository projects"
+      },
+      "selected_projects": "Selected projects: {count}",
+      "remove_project": "Remove project from selection",
       "buttons": {
         "ok": "Ok",
-        "close": "Close"
+        "close": "Close",
+        "select_projects": "Select projects"
       }
+    },
+    "vybor_proektov": {
+      "search": "Search by project name or path",
+      "selected": "Selected {selected} of {total}",
+      "select_all": "Select all",
+      "clear": "Clear selection",
+      "empty_title": "No projects found",
+      "empty_description": "Check the token, URL and repository access rights.",
+      "already_added": "Already added",
+      "cancel": "Cancel",
+      "apply": "Apply",
+      "create": "Create ({count})"
     },
     "form_edit_rep": {
       "caption": "Edit Repository",

@@ -2204,6 +2204,23 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/project/addMany": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Массово добавить проекты из выбранных проектов хранилища */
+        post: operations["post_app_unitman_infra_project_addmany"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/project/addUser": {
         parameters: {
             query?: never;
@@ -4209,6 +4226,10 @@ export type components = {
             tip: string;
             value: string;
         };
+        DobavitProektiKRepu: {
+            projects?: components["schemas"]["DobavlyaemiyProektHranilisha"][];
+            repoId: string;
+        };
         /** @description Добавление проектов в работающий workspace; локальные ветки создаются клиентом до запроса */
         DobavitProektyVWorkspace: {
             projects: {
@@ -4227,6 +4248,13 @@ export type components = {
             name?: string;
             /** @default  */
             projectId?: string;
+        };
+        DobavlyaemiyProektHranilisha: {
+            code: string;
+            /** @default null */
+            mainBranch?: string | null;
+            /** @default null */
+            name?: string | null;
         };
         EnableProject: {
             id: string;
@@ -4326,6 +4354,8 @@ export type components = {
             limit?: number;
             /** @default 0 */
             offset?: number;
+            /** @default null */
+            repoId?: string | null;
         };
         GetProjectRunnerJobs: {
             id: string;
@@ -5028,8 +5058,15 @@ export type components = {
             id: string;
         };
         PoluchitSpisokProektovRepi: {
-            id: string;
+            /** @default null */
+            id?: string | null;
             query?: string | null;
+            /** @default null */
+            repoType?: string | null;
+            /** @default null */
+            repoUrl?: string | null;
+            /** @default null */
+            token?: string | null;
         };
         PoluchitSpisokVetokHranilisha: {
             projectCode: string;
@@ -5353,6 +5390,8 @@ export type components = {
         };
         /** @description Проект репозитория (ProektHranilisha) */
         RepoProject: {
+            /** @default null */
+            defaultBranch?: string | null;
             name: string;
             value: string;
         };
@@ -11486,6 +11525,67 @@ export interface operations {
             };
         };
     };
+    post_app_unitman_infra_project_addmany: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DobavitProektiKRepu"];
+            };
+        };
+        responses: {
+            /** @description Результат массового создания проектов */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Результат массового создания проектов */
+                        data: {
+                            /** @description Идентификаторы созданных проектов */
+                            created: string[];
+                            /** @description Пропущенные проекты и причины */
+                            skipped: {
+                                code: string;
+                                reason: string;
+                            }[];
+                        };
+                        /**
+                         * @example success
+                         * @enum {string}
+                         */
+                        status: "success";
+                    };
+                };
+            };
+            /** @description Не авторизован */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Доступ только для администратора */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ошибка обработки (FailEnvelope либо ErrorEnvelope) */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     post_app_unitman_infra_project_adduser: {
         parameters: {
             query?: never;
@@ -13005,15 +13105,18 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Пустой ответ: репозиторий добавлен */
+            /** @description Идентификатор созданного репозитория */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        /** @description Пустой ответ: репозиторий добавлен */
-                        data: null;
+                        /** @description Идентификатор созданного репозитория */
+                        data: {
+                            /** Format: uuid */
+                            id: string;
+                        };
                         /**
                          * @example success
                          * @enum {string}

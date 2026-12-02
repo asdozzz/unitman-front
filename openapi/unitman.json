@@ -2969,11 +2969,11 @@
                     "200": {
                         "description": "Уведомление прочитано"
                     },
-                    "404": {
-                        "description": "Уведомление не найдено"
-                    },
                     "401": {
                         "description": "Не авторизован"
+                    },
+                    "404": {
+                        "description": "Уведомление не найдено"
                     }
                 },
                 "x-ai-enabled": true,
@@ -3048,11 +3048,11 @@
                     "400": {
                         "description": "Некорректное тело или системный тип"
                     },
-                    "404": {
-                        "description": "Неизвестный тип"
-                    },
                     "401": {
                         "description": "Не авторизован"
+                    },
+                    "404": {
+                        "description": "Неизвестный тип"
                     }
                 },
                 "x-ai-enabled": true,
@@ -10395,7 +10395,7 @@
                 },
                 "responses": {
                     "200": {
-                        "description": "Пустой ответ: репозиторий добавлен",
+                        "description": "Идентификатор созданного репозитория",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -10412,8 +10412,17 @@
                                             "example": "success"
                                         },
                                         "data": {
-                                            "description": "Пустой ответ: репозиторий добавлен",
-                                            "type": "null"
+                                            "description": "Идентификатор созданного репозитория",
+                                            "type": "object",
+                                            "required": [
+                                                "id"
+                                            ],
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string",
+                                                    "format": "uuid"
+                                                }
+                                            }
                                         }
                                     },
                                     "type": "object"
@@ -12664,6 +12673,96 @@
                 "x-ai-roles": [],
                 "x-ai-confirm": true,
                 "x-ai-deps": []
+            }
+        },
+        "/api/project/addMany": {
+            "post": {
+                "operationId": "post_app_unitman_infra_project_addmany",
+                "summary": "Массово добавить проекты из выбранных проектов хранилища",
+                "tags": [
+                    "Project"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DobavitProektiKRepu"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Результат массового создания проектов",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "status",
+                                        "data"
+                                    ],
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "success"
+                                            ],
+                                            "example": "success"
+                                        },
+                                        "data": {
+                                            "description": "Результат массового создания проектов",
+                                            "type": "object",
+                                            "required": [
+                                                "created",
+                                                "skipped"
+                                            ],
+                                            "properties": {
+                                                "created": {
+                                                    "description": "Идентификаторы созданных проектов",
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "format": "uuid"
+                                                    }
+                                                },
+                                                "skipped": {
+                                                    "description": "Пропущенные проекты и причины",
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "required": [
+                                                            "code",
+                                                            "reason"
+                                                        ],
+                                                        "properties": {
+                                                            "code": {
+                                                                "type": "string"
+                                                            },
+                                                            "reason": {
+                                                                "type": "string"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Не авторизован"
+                    },
+                    "403": {
+                        "description": "Доступ только для администратора"
+                    },
+                    "500": {
+                        "description": "Ошибка обработки (FailEnvelope либо ErrorEnvelope)"
+                    }
+                }
             }
         }
     },
@@ -17517,6 +17616,13 @@
                     },
                     "name": {
                         "type": "string"
+                    },
+                    "defaultBranch": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null
                     }
                 },
                 "type": "object"
@@ -18962,6 +19068,13 @@
                     "offset": {
                         "type": "integer",
                         "default": 0
+                    },
+                    "repoId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null
                     }
                 },
                 "type": "object"
@@ -19461,18 +19574,40 @@
                 "type": "object"
             },
             "PoluchitSpisokProektovRepi": {
-                "required": [
-                    "id"
-                ],
                 "properties": {
                     "id": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null
                     },
                     "query": {
                         "type": [
                             "string",
                             "null"
                         ]
+                    },
+                    "repoType": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null
+                    },
+                    "repoUrl": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null
+                    },
+                    "token": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null
                     }
                 },
                 "type": "object"
@@ -19727,6 +19862,48 @@
                         "default": false
                     }
                 },
+                "type": "object"
+            },
+            "DobavlyaemiyProektHranilisha": {
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "mainBranch": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "default": null
+                    }
+                },
+                "required": [
+                    "code"
+                ],
+                "type": "object"
+            },
+            "DobavitProektiKRepu": {
+                "properties": {
+                    "projects": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DobavlyaemiyProektHranilisha"
+                        }
+                    },
+                    "repoId": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "repoId"
+                ],
                 "type": "object"
             }
         },

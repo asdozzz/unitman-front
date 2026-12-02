@@ -1,6 +1,12 @@
 import {defineStore} from "pinia";
 import HranilishaService from "@/modules/unit/services/HranilishaService";
+import ProektiService from "@/modules/unit/services/ProektiService";
 import type {Schema} from "@/api/types";
+import type {
+    RezultatDobavleniyaProektov,
+    VibranniyProektHranilisha,
+} from "@/modules/unit/model/VibranniyProektHranilisha";
+import {normalizovatImyaProekta} from "@/modules/unit/utils/imyaProekta";
 
 export class AddForm {
     repoType: string;
@@ -31,6 +37,8 @@ type AddFormState = {
     form:AddForm;
     loader: boolean;
     oshibkaOtBackenda: string | null;
+    /** Выбранные проекты хранилища, которые будут созданы после добавления репозитория. */
+    vybrannieProekti: VibranniyProektHranilisha[];
     tipiHranilisha: {
         spisok: TipHranilsiha[];
         loader: boolean;
@@ -45,6 +53,7 @@ export const useAddFormStore = defineStore('AddFormState', {
             form: new AddForm(),
             loader: false,
             oshibkaOtBackenda: null,
+            vybrannieProekti: [],
             tipiHranilisha: {
                 spisok: [],
                 loader: false
@@ -57,10 +66,18 @@ export const useAddFormStore = defineStore('AddFormState', {
             this.enable = true;
             this.oshibkaOtBackenda = null;
             this.loader = false;
+            this.vybrannieProekti = [];
         },
         zakritFormu() {
             this.form = new AddForm();
             this.enable = false;
+            this.vybrannieProekti = [];
+        },
+        ustanovitVibrannieProekti(proekti: VibranniyProektHranilisha[]) {
+            this.vybrannieProekti = [...proekti];
+        },
+        udalitVibranniyProekt(code: string) {
+            this.vybrannieProekti = this.vybrannieProekti.filter((item) => item.value !== code);
         },
         async poluchitTipiHranilisha() {
             this.tipiHranilisha.loader = true;
@@ -76,20 +93,53 @@ export const useAddFormStore = defineStore('AddFormState', {
                 this.oshibkaOtBackenda = response.message;
             }
         },
-        async otpravitFormu() {
+        async otpravitFormu(): Promise<{
+            response: Awaited<ReturnType<typeof HranilishaService.add>>;
+            projects: RezultatDobavleniyaProektov | null;
+            projectsError: string | null;
+        }> {
             this.loader = true;
             const response = await HranilishaService.add(this.form);
 
-            this.loader = false;
+            let projects: RezultatDobavleniyaProektov | null = null;
+            let projectsError: string | null = null;
+
             if (response.status === "success") {
                 this.oshibkaOtBackenda = null;
+
+                const repoId = response.data?.id ?? "";
+                const vybrannoe = [...this.vybrannieProekti];
+
+                if (repoId !== "" && vybrannoe.length > 0) {
+                    const zanyatie = new Set<string>();
+                    const payload = vybrannoe.map((item) => ({
+                        code: item.value,
+                        name: normalizovatImyaProekta(item.name, item.value, zanyatie),
+                        mainBranch: item.defaultBranch ?? "master",
+                    }));
+
+                    const bulkResponse = await ProektiService.dobavitMnogo({
+                        repoId,
+                        projects: payload,
+                    });
+
+                    if (bulkResponse.status === "success") {
+                        projects = bulkResponse.data;
+                    } else if (bulkResponse.status === "fail") {
+                        projectsError = bulkResponse.data.message;
+                    } else {
+                        projectsError = bulkResponse.message;
+                    }
+                }
             } else if (response.status === "fail") {
                 this.oshibkaOtBackenda = response.data.message;
             } else if (response.status === "error") {
                 this.oshibkaOtBackenda = response.message;
             }
 
-            return response;
+            this.loader = false;
+
+            return {response, projects, projectsError};
         },
     }
 })

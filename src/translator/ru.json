@@ -940,7 +940,8 @@
           "more": "Ещё",
           "edit": "Редактировать",
           "confirm": "Верифицировать",
-          "delete": "Удалить"
+          "delete": "Удалить",
+          "select_projects": "Выбор проектов"
         },
         "delete_confirm": {
           "title": "Удалить репозиторий?",
@@ -973,10 +974,28 @@
           "url": "Url"
         }
       },
+      "hints": {
+        "token_for_projects": "Укажите токен, чтобы выбрать проекты репозитория"
+      },
+      "selected_projects": "Выбрано проектов: {count}",
+      "remove_project": "Убрать проект из выбора",
       "buttons": {
         "ok": "Сохранить",
-        "close": "Отмена"
+        "close": "Отмена",
+        "select_projects": "Выбор проектов"
       }
+    },
+    "vybor_proektov": {
+      "search": "Поиск по названию или пути проекта",
+      "selected": "Выбрано {selected} из {total}",
+      "select_all": "Выбрать все",
+      "clear": "Снять выбор",
+      "empty_title": "Проекты не найдены",
+      "empty_description": "Проверьте токен, URL и права доступа к хранилищу.",
+      "already_added": "Уже добавлен",
+      "cancel": "Отмена",
+      "apply": "Применить",
+      "create": "Создать ({count})"
     },
     "form_edit_rep": {
       "caption": "Редактировать репозиторий",

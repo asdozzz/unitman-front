@@ -3471,6 +3471,13 @@
                   "offset": {
                     "type": "integer",
                     "default": 0
+                  },
+                  "repoId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "default": null
                   }
                 },
                 "type": "object"
@@ -4391,18 +4398,40 @@
           "content": {
             "application/json": {
               "schema": {
-                "required": [
-                  "id"
-                ],
                 "properties": {
                   "id": {
-                    "type": "string"
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "default": null
                   },
                   "query": {
                     "type": [
                       "string",
                       "null"
                     ]
+                  },
+                  "repoType": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "default": null
+                  },
+                  "repoUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "default": null
+                  },
+                  "token": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "default": null
                   }
                 },
                 "type": "object"

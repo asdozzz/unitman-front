@@ -1,4 +1,4 @@
-import { ok } from "../support/api";
+import { ok, type ApiHandlerContext } from "../support/api";
 import { repo } from "../support/data";
 import { expect, test } from "../support/fixtures";
 
@@ -62,5 +62,66 @@ test.describe("Репозитории", () => {
 
     await expect(page.getByText("other-repo", { exact: true })).toBeVisible();
     await expect(page.getByText("e2e-repo", { exact: true })).toHaveCount(0);
+  });
+
+  test("показывает выбор проектов в форме после ввода токена", async ({ page, api }) => {
+    api.post("/repo/list", ok([]));
+    api.post(
+      "/repo/projectList",
+      ok([{ value: "group/api", name: "Group API", defaultBranch: "main" }]),
+    );
+
+    await page.goto("/unit/repositories");
+    await page.getByRole("button", { name: "Добавить репозиторий" }).click();
+
+    await expect(
+      page.getByText("Укажите токен, чтобы выбрать проекты репозитория"),
+    ).toBeVisible();
+
+    await page.locator('input[type="password"]').fill("token-value");
+
+    const knopkaVybor = page.getByRole("button", { name: "Выбор проектов" });
+    await expect(knopkaVybor).toBeVisible();
+    await knopkaVybor.click();
+
+    await expect(page.getByText("Group API", { exact: true })).toBeVisible();
+    await page.getByText("Group API", { exact: true }).click();
+    await page.getByRole("button", { name: "Применить" }).click();
+
+    await expect(
+      page.getByText("Выбрано проектов: 1", { exact: true }),
+    ).toBeVisible();
+  });
+
+  test("создаёт выбранные проекты из карточки репозитория", async ({ page, api }) => {
+    api.post("/repo/list", ok([repo()]));
+    api.post(
+      "/repo/projectList",
+      ok([{ value: "group/api", name: "Group API", defaultBranch: "main" }]),
+    );
+    api.post("/project/list", ok([]));
+
+    let payload: unknown = null;
+    api.post("/project/addMany", (context: ApiHandlerContext) => {
+      payload = context.body;
+
+      return ok({ created: ["project-api"], skipped: [] });
+    });
+
+    await page.goto("/unit/repositories");
+
+    await page.getByRole("button", { name: "Выбор проектов" }).click();
+
+    await expect(page.getByText("Group API", { exact: true })).toBeVisible();
+    await page.getByText("Group API", { exact: true }).click();
+    await page.getByRole("button", { name: "Создать (1)" }).click();
+
+    await expect.poll(() => payload).not.toBeNull();
+    expect(payload).toEqual({
+      repoId: "33333333-3333-4333-8333-333333333333",
+      projects: [
+        { code: "group/api", name: "Group_API", mainBranch: "main" },
+      ],
+    });
   });
 });

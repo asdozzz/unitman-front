@@ -34,9 +34,11 @@ export function installDefaultMocks(api: ApiMock): void {
   api.post("/project/list", ok([]));
   api.post("/project/my", ok([]));
   api.post("/project/statistikaPoProektam", ok([]));
+  api.post("/project/addMany", ok({ created: [], skipped: [] }));
   api.post("/repo/list", ok([]));
   api.post("/repo/activeList", ok([]));
   api.post("/repo/type/list", ok([]));
+  api.post("/repo/projectList", ok([]));
   api.post("/project/activeList", ok([]));
   api.get("/runner/list", ok([]));
   api.post(
