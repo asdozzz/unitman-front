@@ -77,6 +77,7 @@ function sbrositViborProekta(): void {
   localProjectCode.value = null;
   form.value.projectCode = "";
   form.value.projectName = "";
+  form.value.mainBranch = "master";
 }
 
 /**
@@ -121,6 +122,10 @@ function projectCodeSelected(value: string | number | null): void {
   localProjectCode.value = kod;
   form.value.projectCode = kod;
   form.value.projectName = (nayden?.label ?? kod).replace(/[^a-zA-Z0-9_-]+/g, "_");
+  // Ветка по умолчанию приходит из репозитория вместе с проектом; при её
+  // отсутствии сохраняем прежнее поведение с `master`. Поле остаётся
+  // редактируемым — администратор может переопределить значение.
+  form.value.mainBranch = nayden?.defaultBranch ?? "master";
 
   // Проект в хранилище выбран — можно загружать его ветки для подсказок.
   if (form.value.repoId) {

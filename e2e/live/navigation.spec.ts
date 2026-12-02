@@ -9,7 +9,15 @@ test.describe("Навигация live", () => {
     const navigaciya = page.locator(".gh-side-nav");
 
     await expect(navigaciya).toBeVisible();
+    await expect(navigaciya.getByText("Тестирование")).toBeVisible();
     await expect(navigaciya.getByText("Юниты", { exact: true })).toBeVisible();
+    await expect(
+      navigaciya.getByText("Чаты юнитов", { exact: true }),
+    ).toBeVisible();
+    await expect(navigaciya.getByText("Разработка")).toBeVisible();
+    await expect(
+      navigaciya.getByText("Рабочие пространства", { exact: true }),
+    ).toBeVisible();
     await expect(
       navigaciya.getByText("Администрирование"),
     ).toBeVisible();

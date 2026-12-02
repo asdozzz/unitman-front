@@ -79,7 +79,7 @@ const CRED_B_1 = "cred-b-1";
 const CRED_B_2 = "cred-b-2";
 
 /** Ответ, который получает пользователь без доступа к workspace. */
-const NET_DOSTUPA = "Workspace не найден";
+const NET_DOSTUPA = "Рабочее пространство не найдено";
 
 function sozdatRekvizity(id: string, name: string) {
   return {
@@ -411,7 +411,7 @@ test.describe("Совместный чат workspace", () => {
     const dialog = page.getByRole("dialog");
 
     await expect(
-      dialog.getByText("Участники workspace", { exact: true }),
+      dialog.getByText("Участники рабочего пространства", { exact: true }),
     ).toBeVisible();
 
     await dialog
@@ -547,7 +547,7 @@ test.describe("Совместный чат workspace", () => {
 
     await kak(B);
     await expect(
-      page.getByText("Workspace пока нет. Создайте первый, выбрав проекты и ветку.", {
+      page.getByText("Рабочих пространств пока нет. Создайте первое, выбрав проекты и ветку.", {
         exact: true,
       }),
     ).toBeVisible();

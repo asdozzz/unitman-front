@@ -219,9 +219,11 @@ export const useStorFormiSozdaniyaWorkspace = defineStore("StorFormiSozdaniyaWor
             // при открытии формы, не блокируя её.
             void this.zagruzitTokeni();
 
-            if (this.proekti.length === 0) {
-                void this.poluchitProekti();
-            }
+            // Список проектов перечитывается при каждом открытии: между
+            // открытиями проекты могли быть добавлены (addMany/add), а
+            // закешированный набор иначе не увидит новые проекты. Старый
+            // список остаётся видимым на время перезагрузки.
+            void this.poluchitProekti();
         },
 
         zakrit() {

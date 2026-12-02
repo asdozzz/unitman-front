@@ -264,6 +264,8 @@
     "sidebar": {
       "groups": {
         "main": "Main",
+        "testing": "Testing",
+        "development": "Development",
         "administration": "Administration"
       },
       "items": {
@@ -274,7 +276,7 @@
         "accounts": "Accounts",
         "runners": "Runners",
         "settings": "Settings",
-        "sessions": "Sessions",
+        "sessions": "Unit chats",
         "workspaces": "Workspaces",
         "skills": "Skills",
         "mail": "Mail"
@@ -945,7 +947,7 @@
         }
       },
       "hints": {
-        "zashishennieVetki": "Branch masks protected from file editing in units (for example, release/*)",
+        "zashishennieVetki": "Branch masks protected from file editing in units (for example, release/*). If the list is empty, the project main branch is protected automatically",
         "zashishennieVetkiVvod": "No matches. Type a branch mask (for example, release/*) and press Enter to add it"
       },
       "buttons": {
@@ -957,8 +959,12 @@
       "fields": {
         "labels": {
           "projectName": "Project Name",
-          "unitContainerMemory": "Unit container memory limit, MB"
+          "unitContainerMemory": "Unit container memory limit, MB",
+          "mainBranch": "Main branch"
         }
+      },
+      "hints": {
+        "mainBranch": "Affects only future operations: existing units, their branches and workspace snapshots are not changed."
       },
       "buttons": {
         "save": "SAVE"

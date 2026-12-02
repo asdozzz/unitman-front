@@ -2879,7 +2879,10 @@ export type paths = {
         };
         get?: never;
         put?: never;
-        /** Список проектов репозитория */
+        /**
+         * Список проектов репозитория
+         * @description Проекты сохранённого репозитория (`id`) либо предварительный просмотр по `repoType + repoUrl + token` до сохранения репозитория.
+         */
         post: operations["post_app_unitman_infra_repo_projectlist"];
         delete?: never;
         options?: never;
@@ -4227,7 +4230,10 @@ export type components = {
             value: string;
         };
         DobavitProektiKRepu: {
-            projects?: components["schemas"]["DobavlyaemiyProektHranilisha"][];
+            /** @default [] */
+            projects?: components["schemas"]["DobavlyaemiyProektHranilisha"][] | {
+                [key: string]: components["schemas"]["DobavlyaemiyProektHranilisha"];
+            };
             repoId: string;
         };
         /** @description Добавление проектов в работающий workspace; локальные ветки создаются клиентом до запроса */
@@ -5060,6 +5066,7 @@ export type components = {
         PoluchitSpisokProektovRepi: {
             /** @default null */
             id?: string | null;
+            /** @default null */
             query?: string | null;
             /** @default null */
             repoType?: string | null;
@@ -5390,7 +5397,7 @@ export type components = {
         };
         /** @description Проект репозитория (ProektHranilisha) */
         RepoProject: {
-            /** @default null */
+            /** @description Ветка по умолчанию из провайдера; null, если провайдер её не вернул. */
             defaultBranch?: string | null;
             name: string;
             value: string;
@@ -5874,7 +5881,7 @@ export type components = {
             expiresAt: number;
             /** @enum {string} */
             redaktorMode: "view" | "edit" | "locked";
-            /** @description Полный URL редактора либо подписанный токен режима */
+            /** @description Полный URL редактора с подписанным токеном режима (всегда абсолютный) */
             ssylka: string;
         };
         /** @description Успешный ответ (App\Utils\Model\Reponse\SuccessResponse) */
@@ -6307,6 +6314,8 @@ export type components = {
         };
         UpdateProjectData: {
             id: string;
+            /** @default null */
+            mainBranch?: string | null;
             memoryLimit: number;
             newProjectName: string;
         };
@@ -11545,7 +11554,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @description Результат массового создания проектов */
                         data: {
                             /** @description Идентификаторы созданных проектов */
                             created: string[];
@@ -13115,7 +13123,7 @@ export interface operations {
                         /** @description Идентификатор созданного репозитория */
                         data: {
                             /** Format: uuid */
-                            id: string;
+                            id?: string;
                         };
                         /**
                          * @example success
@@ -13364,6 +13372,13 @@ export interface operations {
             };
             /** @description Не авторизован */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Доступ только для администратора */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

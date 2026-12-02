@@ -3148,6 +3148,98 @@
         ]
       }
     },
+    "/api/project/addMany": {
+      "post": {
+        "tags": [
+          "Project"
+        ],
+        "summary": "Массово добавить проекты из выбранных проектов хранилища",
+        "operationId": "post_app_unitman_infra_project_addmany",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "repoId"
+                ],
+                "properties": {
+                  "repoId": {
+                    "type": "string"
+                  },
+                  "projects": {
+                    "default": [],
+                    "oneOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "default": null
+                            },
+                            "mainBranch": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "default": null
+                            }
+                          },
+                          "type": "object"
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": {
+                          "required": [
+                            "code"
+                          ],
+                          "properties": {
+                            "code": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "default": null
+                            },
+                            "mainBranch": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "default": null
+                            }
+                          },
+                          "type": "object"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          }
+        },
+        "x-ai-confirm": true,
+        "x-ai-deps": [],
+        "x-ai-enabled": true,
+        "x-ai-roles": []
+      }
+    },
     "/api/project/addUser": {
       "post": {
         "tags": [
@@ -3888,6 +3980,13 @@
                   },
                   "memoryLimit": {
                     "type": "integer"
+                  },
+                  "mainBranch": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "default": null
                   }
                 },
                 "type": "object"
@@ -4384,65 +4483,6 @@
         "x-ai-roles": [
           "ROLE_ADMIN"
         ]
-      }
-    },
-    "/api/repo/projectList": {
-      "post": {
-        "tags": [
-          "Repo"
-        ],
-        "summary": "Список проектов репозитория",
-        "operationId": "post_app_unitman_infra_repo_projectlist",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "properties": {
-                  "id": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "default": null
-                  },
-                  "query": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "repoType": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "default": null
-                  },
-                  "repoUrl": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "default": null
-                  },
-                  "token": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
-                    "default": null
-                  }
-                },
-                "type": "object"
-              }
-            }
-          }
-        },
-        "x-ai-confirm": false,
-        "x-ai-deps": [],
-        "x-ai-enabled": true,
-        "x-ai-roles": []
       }
     },
     "/api/repo/type/list": {

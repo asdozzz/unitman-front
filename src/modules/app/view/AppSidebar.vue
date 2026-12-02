@@ -27,7 +27,7 @@ const route = useRoute();
 const authStore = useAuthStore();
 const { isAdmin } = storeToRefs(authStore);
 
-/** Пункты основной группы — доступны всем авторизованным. */
+/** Пункты основной группы — общие разделы, доступные всем авторизованным. */
 const osnovniePunkty = computed<GhSideNavItem[]>(() => [
     {
         id: "home",
@@ -35,6 +35,16 @@ const osnovniePunkty = computed<GhSideNavItem[]>(() => [
         icon: "home",
         to: "/",
     },
+    {
+        id: "settings",
+        label: t("app.sidebar.items.settings"),
+        icon: "gear",
+        to: "/account/settings",
+    },
+]);
+
+/** Пункты группы «Тестирование» — юниты и чаты юнитов. */
+const testovyePunkty = computed<GhSideNavItem[]>(() => [
     {
         id: "units",
         label: t("app.sidebar.items.units"),
@@ -45,19 +55,17 @@ const osnovniePunkty = computed<GhSideNavItem[]>(() => [
         id: "sessions",
         label: t("app.sidebar.items.sessions"),
         icon: "cpu",
-        to: "/opencode/sessions",
+        to: "/opencode/unit-sessions",
     },
+]);
+
+/** Пункты группы «Разработка» — рабочие пространства. */
+const razrabotkaPunkty = computed<GhSideNavItem[]>(() => [
     {
         id: "workspaces",
         label: t("app.sidebar.items.workspaces"),
         icon: "project",
         to: "/opencode/workspaces",
-    },
-    {
-        id: "settings",
-        label: t("app.sidebar.items.settings"),
-        icon: "gear",
-        to: "/account/settings",
     },
 ]);
 
@@ -107,6 +115,16 @@ const gruppy = computed<GhSideNavGroup[]>(() => {
             id: "main",
             label: t("app.sidebar.groups.main"),
             items: osnovniePunkty.value,
+        },
+        {
+            id: "testing",
+            label: t("app.sidebar.groups.testing"),
+            items: testovyePunkty.value,
+        },
+        {
+            id: "development",
+            label: t("app.sidebar.groups.development"),
+            items: razrabotkaPunkty.value,
         },
     ];
 

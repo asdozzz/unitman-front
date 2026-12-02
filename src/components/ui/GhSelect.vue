@@ -37,6 +37,12 @@ const props = withDefaults(
     multiple?: boolean;
     /** Показывать выбранные значения чипами (имеет смысл вместе с `multiple`). */
     useChips?: boolean;
+    /**
+     * Разрешить ручной ввод значения не из списка (Quasar `new-value-mode`).
+     * Проп необязательный: без него поведение остаётся прежним (значение
+     * `undefined` не включает режим добавления).
+     */
+    newValueMode?: 'add' | 'add-unique' | 'toggle';
   }>(),
   {
     label: "",
@@ -207,6 +213,7 @@ function propogatFilter(
       :loading="loading"
       :multiple="mnogoznachniy"
       :use-chips="useChips"
+      :new-value-mode="newValueMode"
       emit-value
       map-options
       outlined

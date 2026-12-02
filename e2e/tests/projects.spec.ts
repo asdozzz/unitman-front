@@ -1,5 +1,5 @@
 import { ok } from "../support/api";
-import { project } from "../support/data";
+import { project, repo } from "../support/data";
 import { expect, test } from "../support/fixtures";
 
 const PROEKTY = [
@@ -73,4 +73,62 @@ test.describe("Проекты", () => {
       dialog.getByText("Код проекта из репозитория", { exact: true }),
     ).toBeVisible();
   });
+
+  test("подставляет ветку репозитория в mainBranch при выборе проекта", async ({
+    page,
+    api,
+  }) => {
+    api.post("/project/list", ok([]));
+    api.post("/repo/activeList", ok([repo({ name: "E2E Repo" })]));
+    api.post(
+      "/repo/projectList",
+      ok([
+        { value: "group/api", name: "Group API", defaultBranch: "develop" },
+        { value: "group/web", name: "Group Web", defaultBranch: null },
+      ]),
+    );
+    api.post("/project/branchesListByCode", ok([]));
+
+    await page.goto("/unit/projects");
+
+    await page
+      .getByRole("button", { name: "Создать проект", exact: true })
+      .first()
+      .click();
+
+    const dialog = page.locator(".q-dialog").last();
+
+    /* Выбор репозитория подгружает список его проектов. */
+    const vyborRepozitoriya = dialog.locator(".gh-select").nth(0);
+    await vyborRepozitoriya.locator("input").first().click();
+    await page
+      .locator(".gh-select__option-label", { hasText: "E2E Repo" })
+      .click();
+
+    await expect
+      .poll(() => api.countCalls("POST", "/repo/projectList"))
+      .toBeGreaterThan(0);
+
+    /* Ветка выбранного проекта из провайдера попадает в поле mainBranch. */
+    const vyborProekta = dialog.locator(".gh-select").nth(1);
+    await vyborProekta.locator("input").first().click();
+    await page
+      .locator(".gh-select__option-label", { hasText: "Group API" })
+      .click();
+
+    const poleVetki = dialog
+      .locator(".gh-form-field")
+      .filter({ hasText: "Master ветка" })
+      .locator("input")
+      .first();
+    await expect(poleVetki).toHaveValue("develop");
+
+    /* Провайдер не вернул ветку — сохраняется прежнее поведение с мастер-веткой. */
+    await vyborProekta.locator("input").first().click();
+    await page
+      .locator(".gh-select__option-label", { hasText: "Group Web" })
+      .click();
+    await expect(poleVetki).toHaveValue("master");
+  });
+
 });

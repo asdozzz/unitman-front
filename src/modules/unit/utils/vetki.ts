@@ -2,7 +2,7 @@
  * Валидация имени git-ветки.
  *
  * Функция повторяет правила бэкенда из
- * `Unitman\Business\UseCase\Project\SozdatVetkuProektaUseCase::etoKorrektnayaVetka`
+ * `Unitman\Business\Utils\PravilaImeniVetki::isValid`
  * (ограничения git на имена ref), чтобы формы, создающие ветки, показывали
  * ошибку до отправки запроса. Чистая и не зависит от внешних модулей.
  *

@@ -12,15 +12,24 @@ test.describe("Навигация и доступ", () => {
     const navigaciya = page.locator(".gh-side-nav");
 
     await expect(navigaciya).toBeVisible();
+    await expect(navigaciya.getByText("Основная")).toBeVisible();
     await expect(navigaciya.getByText("Главная", { exact: true })).toBeVisible();
+    await expect(
+      navigaciya.getByText("Настройки", { exact: true }),
+    ).toBeVisible();
+    await expect(navigaciya.getByText("Тестирование")).toBeVisible();
     await expect(navigaciya.getByText("Юниты", { exact: true })).toBeVisible();
+    await expect(
+      navigaciya.getByText("Чаты юнитов", { exact: true }),
+    ).toBeVisible();
+    await expect(navigaciya.getByText("Разработка")).toBeVisible();
+    await expect(
+      navigaciya.getByText("Рабочие пространства", { exact: true }),
+    ).toBeVisible();
     // AI-чат переехал в глобальный виджет: пунктов в сайдбаре больше нет.
     await expect(
       navigaciya.getByText("ИИ-помощник", { exact: true }),
     ).toHaveCount(0);
-    await expect(
-      navigaciya.getByText("Настройки", { exact: true }),
-    ).toBeVisible();
   });
 
   test("администратор видит раздел администрирования", async ({ page }) => {
@@ -47,7 +56,14 @@ test.describe("Навигация и доступ", () => {
 
     const navigaciya = page.locator(".gh-side-nav");
 
+    await expect(navigaciya.getByText("Тестирование")).toBeVisible();
     await expect(navigaciya.getByText("Юниты", { exact: true })).toBeVisible();
+    await expect(
+      navigaciya.getByText("Чаты юнитов", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      navigaciya.getByText("Рабочие пространства", { exact: true }),
+    ).toBeVisible();
     await expect(navigaciya.getByText("Администрирование")).toHaveCount(0);
     await expect(navigaciya.getByText("Аккаунты", { exact: true })).toHaveCount(0);
     await expect(navigaciya.getByText("Раннеры", { exact: true })).toHaveCount(0);

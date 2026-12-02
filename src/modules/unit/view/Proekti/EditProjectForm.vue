@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import {storeToRefs} from "pinia";
 import {EditProjectForm, useEditProjectFormStore} from "@/modules/unit/store/SpisokProektov/EditProjectFormStore";
-import {onMounted} from "vue";
+import {computed, onBeforeUnmount, onMounted} from "vue";
+import type {GhSelectOption} from "@/components/ui";
 import {useRoute} from "vue-router";
 import {storePolucheniyaProekta} from "@/modules/unit/store/SpisokProektov/StorPolucheniyaProekta";
 import ZashishennieVetkiProekta from "@/modules/unit/view/Proekti/ZashishennieVetkiProekta.vue";
@@ -11,27 +12,79 @@ import {
   GhButton,
   GhFormField,
   GhInput,
+  GhSelect,
   GhSkeleton,
 } from "@/components/ui";
+
+/** Задержка склейки ввода поиска веток, мс. */
+const ZADERZHKA_POISKA_VETOK_MS = 300;
 
 const storeProekta = storePolucheniyaProekta();
 const {loader: loaderProekta, proekt, oshibkaOtBeka } = storeToRefs(storeProekta);
 
 const editFormStore = useEditProjectFormStore();
-const { form, oshibkaOtBackenda, loader } = storeToRefs(editFormStore);
+const { form, oshibkaOtBackenda, loader, vetki } = storeToRefs(editFormStore);
 
 const route = useRoute();
+
+/** Опции селекта веток: сервер отдаёт плоский список имён. */
+const opciiVetok = computed<GhSelectOption[]>(() =>
+  vetki.value.spisok.map((vetka) => ({ value: vetka, label: vetka })),
+);
+
+/** Пустая или состоящая из пробелов ветка недопустима. */
+const oshibkaVetki = computed<boolean>(() => form.value.mainBranch.trim() === "");
+
+let tajmerPoiskVetok: ReturnType<typeof setTimeout> | null = null;
+
+function otmenitOtlozhenniyPoisk(): void {
+  if (tajmerPoiskVetok !== null) {
+    clearTimeout(tajmerPoiskVetok);
+    tajmerPoiskVetok = null;
+  }
+}
+
+/**
+ * Серверный поиск веток: `GhSelect` не отдаёт наружу debounce, поэтому
+ * склеиваем ввод локально, как в других формах проекта.
+ */
+function filterVetok(
+  inputValue: string,
+  update: (callback: () => void) => void,
+): void {
+  update(() => {});
+  otmenitOtlozhenniyPoisk();
+
+  const zapros = inputValue.trim();
+  tajmerPoiskVetok = setTimeout(() => {
+    tajmerPoiskVetok = null;
+    void editFormStore.poluchitVetki(zapros);
+  }, ZADERZHKA_POISKA_VETOK_MS);
+}
 
 async function zagruzitProekt(): Promise<void> {
   await storeProekta.poluchitProekt(route.params.id as string);
   if (proekt.value) {
-    await editFormStore.otkritFormu(new EditProjectForm(proekt.value.id, proekt.value.name, proekt.value.memoryLimit));
+    await editFormStore.otkritFormu(new EditProjectForm(
+      proekt.value.id,
+      proekt.value.name,
+      proekt.value.memoryLimit,
+      proekt.value.mainBranch,
+    ));
+    // Подсказки веток нужны сразу при открытии формы, до ввода поиска.
+    await editFormStore.poluchitVetki();
   }
 }
 
 onMounted(zagruzitProekt);
+onBeforeUnmount(otmenitOtlozhenniyPoisk);
 
 async function otpravitFormu() {
+  form.value.mainBranch = form.value.mainBranch.trim();
+  if (oshibkaVetki.value) {
+    return;
+  }
+
   await editFormStore.otpravitFormu();
 }
 </script>
@@ -73,6 +126,33 @@ async function otpravitFormu() {
         <div class="edit-project__fields">
           <GhFormField :label="$t('unit.form_edit_project.fields.labels.projectName')">
             <GhInput v-model="form.newProjectName" />
+          </GhFormField>
+
+          <GhFormField
+              :label="$t('unit.form_edit_project.fields.labels.mainBranch')"
+              :caption="$t('unit.form_edit_project.hints.mainBranch')"
+              :error="oshibkaVetki ? $t('common.validation.branch_required') : ''"
+          >
+            <template #default="{ controlId, ariaDescribedby, ariaInvalid }">
+              <!--
+                hide-selected обязателен вместе с use-input: без него QSelect
+                рендерит выбранное значение рядом с input, а fill-input
+                (GhSelect включает его сам для одиночного выбора) дублирует
+                то же значение в поле ввода.
+              -->
+              <GhSelect
+                  :id="controlId"
+                  :aria-describedby="ariaDescribedby"
+                  :aria-invalid="ariaInvalid"
+                  v-model="form.mainBranch"
+                  :options="opciiVetok"
+                  :loading="vetki.loader"
+                  use-input
+                  hide-selected
+                  new-value-mode="add-unique"
+                  @filter="filterVetok"
+              />
+            </template>
           </GhFormField>
 
           <GhFormField :label="$t('unit.form_edit_project.fields.labels.unitContainerMemory')">

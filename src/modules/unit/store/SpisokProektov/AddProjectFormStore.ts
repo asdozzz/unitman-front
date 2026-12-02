@@ -32,10 +32,13 @@ class Hranilishe {
 class Proekt {
     value: string;
     label: string;
+    /** Ветка по умолчанию из провайдера; `null`, если провайдер её не вернул. */
+    defaultBranch: string | null;
 
-    constructor(value: string, label: string) {
+    constructor(value: string, label: string, defaultBranch: string | null = null) {
         this.value = value;
         this.label = label;
+        this.defaultBranch = defaultBranch;
     }
 }
 
@@ -180,7 +183,9 @@ export const useAddProjectFormStore = defineStore('AddProjectFormState', {
                 }
 
                 if (response.status === "success") {
-                    this.proekti.spisok = response.data.map((item: Schema<"RepoProject">) => new Proekt(item.value, item.name));
+                    this.proekti.spisok = response.data.map(
+                        (item: Schema<"RepoProject">) => new Proekt(item.value, item.name, item.defaultBranch ?? null),
+                    );
                 } else if (response.status === "fail") {
                     this.oshibkaOtBackenda = response.data.message;
                 } else if (response.status === "error") {
